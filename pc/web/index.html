@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FotoAyna</title>
+<style>
+:root{--bg:#0e0f12;--panel:#17191e;--panel2:#20232a;--text:#eceef2;--muted:#9aa0ab;--acc:#4f8cff;--danger:#ff5d5d;--r:12px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{background:var(--panel2);border:0;border-radius:10px;padding:.55em 1em;cursor:pointer;outline:none;transition:transform .12s,background .12s,box-shadow .12s}
+button:hover{background:#2b2f38}
+:focus{outline:none}
+.f:focus,button:focus,input:focus{box-shadow:0 0 0 3px var(--bg),0 0 0 6px #fff}
+button.primary{background:var(--acc);color:#fff}
+button.danger{background:#4a2224;color:#ffb3b3}
+button.danger:focus{background:var(--danger);color:#fff}
+#app{display:flex;height:100vh}
+#side{width:280px;flex:none;background:var(--panel);display:flex;flex-direction:column;padding:18px 12px;gap:6px;overflow-y:auto}
+#side h1{font-size:22px;margin:4px 10px 14px;display:flex;align-items:center;gap:10px}
+#side h1 span{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#4f8cff,#a35cff);display:inline-block}
+.nav{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;padding:9px 10px;border-radius:10px}
+.nav img,.nav .ph{width:40px;height:40px;border-radius:8px;object-fit:cover;flex:none;background:#2a2d35;display:flex;align-items:center;justify-content:center;font-size:20px}
+.nav .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav .c{color:var(--muted);font-size:13px}
+.nav.on{background:var(--panel2)}
+.nav:focus{background:var(--acc);color:#fff}
+.nav:focus .c{color:#e6edff}
+.sep{height:1px;background:#2a2d35;margin:8px 6px}
+#main{flex:1;display:flex;flex-direction:column;min-width:0}
+#head{display:flex;align-items:center;gap:10px;padding:18px 24px;flex-wrap:wrap}
+#head h2{margin:0;font-size:24px;flex:1;min-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#head small{color:var(--muted);font-weight:400;font-size:15px;margin-left:8px}
+#scroll{flex:1;overflow-y:auto;padding:4px 24px 40px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.cell{position:relative;padding:0;aspect-ratio:1/1;border-radius:var(--r);overflow:hidden;background:#1d2026}
+.cell img{width:100%;height:100%;object-fit:cover;display:block}
+.cell:focus{transform:scale(1.06);z-index:2}
+.cell .lbl{position:absolute;left:0;right:0;bottom:0;padding:6px 8px;font-size:12px;background:linear-gradient(transparent,rgba(0,0,0,.8));text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell .folder{display:flex;align-items:center;justify-content:center;height:100%;font-size:54px}
+.empty{color:var(--muted);padding:60px 0;text-align:center;font-size:18px}
+#viewer{position:fixed;inset:0;background:#000;display:none;z-index:10}
+#viewer.show{display:block}
+#vimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#vinfo{position:absolute;left:0;right:0;top:0;padding:16px 24px;background:linear-gradient(rgba(0,0,0,.7),transparent);display:flex;justify-content:space-between;font-size:15px;color:#ddd;transition:opacity .3s}
+#vbar{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);display:flex;gap:10px;background:rgba(20,22,27,.88);padding:10px;border-radius:16px;transition:opacity .25s}
+#vbar button{min-width:110px}
+#viewer.hidebar #vbar{opacity:0;pointer-events:none}
+#viewer.hidebar #vinfo{opacity:0}
+#viewer.slide #vinfo{opacity:0}
+#vhint{position:absolute;right:24px;bottom:24px;color:#aaa;font-size:13px;background:rgba(0,0,0,.5);padding:6px 10px;border-radius:8px}
+#viewer:not(.hidebar) #vhint{display:none}
+.navbtn{position:absolute;top:50%;transform:translateY(-50%);font-size:34px;background:rgba(0,0,0,.35);width:60px;height:90px;padding:0}
+#vprev{left:10px}#vnext{right:10px}
+#viewer.hidebar .navbtn{opacity:0}
+#modalbg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:20}
+#modalbg.show{display:flex}
+#modal{background:var(--panel);border-radius:18px;padding:24px;min-width:380px;max-width:90vw;max-height:84vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#modal h3{margin:0 0 14px;font-size:20px}
+#modal p{color:var(--muted);margin:0 0 18px}
+#modal .row{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+#modal input[type=text]{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#0f1115;font-size:18px}
+#modal .list{display:flex;flex-direction:column;gap:4px}
+.opt{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.opt button.sel{background:var(--acc);color:#fff}
+#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(120px);background:#2b2f38;padding:12px 20px;border-radius:12px;z-index:30;transition:transform .25s}
+#toast.show{transform:translateX(-50%)}
+#live{width:9px;height:9px;border-radius:50%;background:#3ccf7a;display:inline-block;margin-left:auto}
+#live.off{background:var(--danger)}
+#live.away{background:#f0a531}
+#syncline{font-size:13px;color:var(--muted);margin:-8px 10px 10px;line-height:1.4}
+#syncline b{color:var(--text);font-weight:500}
+@media (max-width:1100px){#side{width:230px}#grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}#head h2{font-size:20px}button{padding:.45em .8em}}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <h1><span></span>FotoAyna <i id="live" title="Bağlantı"></i></h1>
+    <div id="syncline" hidden></div>
+    <div id="albums"></div>
+    <div class="sep"></div>
+    <button class="nav" id="btnNew"><span class="ph">＋</span><span class="t">Yeni albüm</span></button>
+    <button class="nav" id="btnTrash"><span class="ph">🗑</span><span class="t">Çöp kutusu</span><span class="c" id="trashCount"></span></button>
+    <button class="nav" id="btnSettings"><span class="ph">⚙</span><span class="t">Ayarlar</span></button>
+  </aside>
+  <main id="main">
+    <div id="head"><h2 id="title">Yükleniyor…</h2><div id="actions" style="display:flex;gap:10px;flex-wrap:wrap"></div></div>
+    <div id="scroll"><div id="grid"></div><div id="more"></div></div>
+  </main>
+</div>
+
+<div id="viewer" class="hidebar">
+  <img id="vimg" alt="">
+  <div id="vinfo"><span id="vname"></span><span id="vpos"></span></div>
+  <button class="navbtn" id="vprev">‹</button>
+  <button class="navbtn" id="vnext">›</button>
+  <div id="vbar">
+    <button data-a="rotl">⟲ Sola</button>
+    <button data-a="rotr">⟳ Sağa</button>
+    <button data-a="move">📁 Taşı</button>
+    <button data-a="slide">▶ Slayt</button>
+    <button data-a="del" class="danger">🗑 Sil</button>
+    <button data-a="close">✕ Kapat</button>
+  </div>
+  <div id="vhint">OK: menü · ◀ ▶: geçiş</div>
+</div>
+
+<div id="modalbg"><div id="modal"></div></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const enc = encodeURIComponent;
+const S = {
+  albums: [], total: 0, version: "", trash: [],
+  view: {type: "all"}, photos: [], rendered: 0,
+  vi: -1, slideTimer: null, busy: false
+};
+const CHUNK = 150;
+
+// ---------- ayarlar ----------
+const DEF = {sort: "new", slideSec: 5, shuffle: false};
+let CFG = Object.assign({}, DEF);
+try { Object.assign(CFG, JSON.parse(localStorage.getItem("fotoayna") || "{}")); } catch (e) {}
+function saveCfg() { try { localStorage.setItem("fotoayna", JSON.stringify(CFG)); } catch (e) {} }
+
+// ---------- ağ ----------
+async function api(path, body) {
+  const opt = body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : {};
+  const r = await fetch(path, opt);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || ("Hata " + r.status));
+  if (j.version) S.version = j.version;
+  return j;
+}
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2400);
+}
+async function act(fn, okMsg) {
+  if (S.busy) return; S.busy = true;
+  try { await fn(); if (okMsg) toast(okMsg); } catch (e) { toast("⚠ " + e.message); }
+  finally { S.busy = false; }
+  await refresh(true);
+}
+
+// ---------- veri ----------
+function sortPhotos(list) {
+  const a = list.slice();
+  if (CFG.sort === "name") a.sort((x, y) => x.n.localeCompare(y.n, "tr", {numeric: true}));
+  else if (CFG.sort === "old") a.sort((x, y) => x.t - y.t);
+  else a.sort((x, y) => y.t - x.t);
+  return a;
+}
+async function loadAlbums() {
+  const j = await api("/api/albums");
+  S.albums = j.albums; S.total = j.total; S.version = j.version;
+  S.trash = await api("/api/trash");
+}
+async function loadPhotos() {
+  const v = S.view;
+  if (v.type === "trash") { S.photos = S.trash; return; }
+  const q = v.type === "all" ? "all=1" : "album=" + enc(v.album);
+  S.photos = sortPhotos(await api("/api/photos?" + q));
+}
+async function refresh(keepFocus) {
+  const fp = keepFocus ? focusKey() : null;
+  const curPhoto = S.vi >= 0 ? S.photos[S.vi] : null;
+  try {
+    await loadAlbums();
+    if (S.view.type === "album" && !S.albums.some(a => a.path === S.view.album)) S.view = {type: "all"};
+    await loadPhotos();
+    $("#live").classList.remove("off");
+  } catch (e) { $("#live").classList.add("off"); return; }
+  renderSide(); renderMain(fp);
+  if (S.vi >= 0) {
+    if (!S.photos.length) return closeViewer();
+    let i = curPhoto ? S.photos.findIndex(p => p.p === curPhoto.p) : -1;
+    if (i < 0) i = Math.min(S.vi, S.photos.length - 1);
+    S.vi = i; showPhoto(false);
+  }
+}
+function focusKey() { const a = document.activeElement; return a && a.dataset ? a.dataset.k || a.id : null; }
+
+// ---------- canlı eşitleme ----------
+setInterval(async () => {
+  try {
+    const j = await fetch("/api/version").then(r => r.json());
+    $("#live").classList.remove("off");
+    if (j.sync) showSync(j.sync);
+    if (j.version !== S.version && !S.busy && !$("#modalbg").classList.contains("show")) {
+      S.version = j.version; refresh(true);
+    }
+  } catch (e) { $("#live").classList.add("off"); }
+}, 3000);
+
+// ---------- projektör eşitleme durumu ----------
+function fmtSize(b) { return b < 0 ? "" : b > 1e9 ? (b / 1e9).toFixed(1) + " GB" : Math.round(b / 1e6) + " MB"; }
+function showSync(y) {
+  const el = $("#syncline"); el.hidden = false;
+  const dot = $("#live"); dot.classList.toggle("away", !y.online);
+  let t;
+  if (!y.hasPc) t = "<b>PC bulunamadı</b><br>Ayarlar'dan PC'yi bağla";
+  else if (y.online && y.dlTotal > 0) t = `<b>Eşitleniyor</b> ${y.dlDone} / ${y.dlTotal}`;
+  else if (y.online) t = "<b>PC'ye bağlı</b> · güncel";
+  else t = "<b>PC kapalı</b> · kayıtlı kopya";
+  if (y.pending) t += `<br>${y.pending} değişiklik PC'ye gidecek`;
+  if (y.error) t += `<br><span style="color:#ffb3b3">${esc(y.error)}</span>`;
+  else if (!y.online && y.lastSync) t += `<br>Son eşitleme: ${new Date(y.lastSync).toLocaleString("tr-TR", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"})}`;
+  if (y.used > 0) t += ` · ${fmtSize(y.used)}`;
+  el.innerHTML = t;
+}
+
+// ---------- çizim ----------
+function navBtn(k, icon, label, count, on) {
+  const b = document.createElement("button");
+  b.className = "nav" + (on ? " on" : ""); b.dataset.k = k;
+  const ic = icon ? `<img loading="lazy" src="/thumb?p=${enc(icon)}">` : `<span class="ph">🖼</span>`;
+  b.innerHTML = `${ic}<span class="t"></span><span class="c">${count}</span>`;
+  b.querySelector(".t").textContent = label;
+  return b;
+}
+function renderSide() {
+  const box = $("#albums"); box.innerHTML = "";
+  const v = S.view;
+  const allCover = S.albums.reduce((best, a) => a.cover ? a : best, null);
+  const all = navBtn("all", allCover && allCover.cover, "Tüm fotoğraflar", S.total, v.type === "all");
+  all.onclick = () => openView({type: "all"});
+  box.appendChild(all);
+  for (const a of S.albums) {
+    const depth = a.path ? a.path.split("/").length - 1 : 0;
+    const b = navBtn("a:" + a.path, a.cover, a.name, a.count, v.type === "album" && v.album === a.path);
+    b.style.paddingLeft = (10 + depth * 18) + "px";
+    b.title = a.full;
+    b.onclick = () => openView({type: "album", album: a.path});
+    box.appendChild(b);
+  }
+  $("#trashCount").textContent = S.trash.length || "";
+  $("#btnTrash").classList.toggle("on", v.type === "trash");
+}
+function curAlbum() { return S.albums.find(a => a.path === S.view.album); }
+function renderMain(fk) {
+  const v = S.view, title = $("#title"), acts = $("#actions");
+  acts.innerHTML = "";
+  const add = (label, fn, cls) => { const b = document.createElement("button"); b.textContent = label; b.dataset.k = "act:" + label; if (cls) b.className = cls; b.onclick = fn; acts.appendChild(b); };
+  let name = "Tüm fotoğraflar";
+  if (v.type === "album") name = (curAlbum() || {}).full || "Albüm";
+  if (v.type === "trash") name = "Çöp kutusu";
+  title.innerHTML = ""; title.textContent = name;
+  const sm = document.createElement("small"); sm.textContent = S.photos.length + (v.type === "trash" ? " öğe" : " fotoğraf"); title.appendChild(sm);
+  if (v.type === "trash") {
+    if (S.trash.length) {
+      add("↩ Tümünü geri yükle", () => act(() => api("/api/trash/restore", {ids: S.trash.map(t => t.id)}), "Geri yüklendi"));
+      add("Çöpü boşalt", async () => { if (await confirmDlg("Çöp kutusu boşaltılsın mı?", "Bu öğeler kalıcı olarak silinecek.", "Boşalt")) act(() => api("/api/trash/empty", {}), "Çöp boşaltıldı"); }, "danger");
+    }
+  } else {
+    if (S.photos.length) add("▶ Slayt gösterisi", () => startSlide(0), "primary");
+    if (v.type === "album" && v.album) {
+      add("✎ Yeniden adlandır", renameAlbum);
+      add("+ Alt albüm", () => newAlbum(v.album));
+      add("Albümü sil", deleteAlbum, "danger");
+    }
+  }
+  S.rendered = 0; $("#grid").innerHTML = "";
+  if (!S.photos.length) {
+    $("#grid").innerHTML = `<div class="empty" style="grid-column:1/-1">${v.type === "trash" ? "Çöp kutusu boş." : "Bu albümde fotoğraf yok.<br>PC'de klasöre fotoğraf ekleyince burada görünür."}</div>`;
+  }
+  let need = CHUNK;
+  if (fk && fk.startsWith("p:")) { const i = S.photos.findIndex(p => "p:" + p.p === fk); if (i >= 0) need = i + 30; }
+  renderMore(need);
+  if (fk) { const el = [...document.querySelectorAll("[data-k]")].find(e => e.dataset.k === fk) || (fk && document.getElementById(fk)); if (el && S.vi < 0 && !$("#modalbg").classList.contains("show")) focusEl(el); }
+}
+function renderMore(upTo) {
+  const g = $("#grid"), end = Math.min(S.photos.length, Math.max(upTo || 0, S.rendered + CHUNK));
+  const trash = S.view.type === "trash";
+  const frag = document.createDocumentFragment();
+  for (let i = S.rendered; i < end; i++) {
+    const p = S.photos[i];
+    const b = document.createElement("button"); b.className = "cell"; b.dataset.i = i;
+    if (trash) {
+      b.dataset.k = "t:" + p.id;
+      b.innerHTML = p.dir ? `<div class="folder">📁</div><div class="lbl"></div>` : `<img loading="lazy" src="/trashthumb?id=${p.id}"><div class="lbl"></div>`;
+      b.querySelector(".lbl").textContent = p.orig;
+      b.onclick = () => trashItem(p);
+    } else {
+      b.dataset.k = "p:" + p.p;
+      b.innerHTML = `<img loading="lazy" src="/thumb?p=${enc(p.p)}&v=${p.t}">`;
+      b.title = p.n;
+      b.onclick = () => openViewer(i);
+    }
+    frag.appendChild(b);
+  }
+  g.appendChild(frag); S.rendered = end;
+}
+$("#scroll").addEventListener("scroll", e => {
+  const s = e.target; if (s.scrollTop + s.clientHeight > s.scrollHeight - 600 && S.rendered < S.photos.length) renderMore();
+});
+async function openView(v) {
+  const fk = focusKey();
+  S.view = v; await loadPhotos().catch(e => toast(e.message)); renderSide(); renderMain();
+  $("#scroll").scrollTop = 0;
+  const el = fk && ([...document.querySelectorAll("#side [data-k]")].find(e => e.dataset.k === fk) || document.getElementById(fk));
+  focusEl(el || document.querySelector("#side .nav.on") || document.querySelector("#side .nav"));
+}
+
+// ---------- albüm işlemleri ----------
+async function newAlbum(parent) {
+  const name = await promptDlg(parent ? "Yeni alt albüm" : "Yeni albüm", "");
+  if (!name) return;
+  let path;
+  await act(async () => { path = (await api("/api/album/create", {name, parent: parent || ""})).path; }, "Albüm oluşturuldu");
+  if (path !== undefined) { await openView({type: "album", album: path}); focusEl(document.querySelector("#side .nav.on")); }
+}
+async function renameAlbum() {
+  const a = curAlbum(); if (!a) return;
+  const name = await promptDlg("Albümü yeniden adlandır", a.name);
+  if (!name || name === a.name) return;
+  let path;
+  await act(async () => { path = (await api("/api/album/rename", {path: a.path, name})).path; }, "Ad değiştirildi");
+  if (path) { await openView({type: "album", album: path}); focusEl(document.querySelector("#side .nav.on")); }
+}
+async function deleteAlbum() {
+  const a = curAlbum(); if (!a) return;
+  if (!await confirmDlg(`"${a.name}" silinsin mi?`, `Albüm ve içindeki ${a.count} fotoğraf (alt albümler dahil) çöp kutusuna taşınacak. Oradan geri alabilirsin.`, "Sil")) return;
+  S.view = {type: "all"};
+  await act(() => api("/api/album/delete", {path: a.path}), "Albüm çöpe taşındı");
+}
+async function trashItem(t) {
+  const r = await choiceDlg(t.orig, "Silinme: " + new Date(t.time * 1000).toLocaleString("tr-TR"),
+    [["restore", "↩ Geri yükle", "primary"], ["kill", "Kalıcı sil", "danger"], ["", "Vazgeç"]]);
+  if (r === "restore") act(() => api("/api/trash/restore", {ids: [t.id]}), "Geri yüklendi");
+  if (r === "kill" && await confirmDlg("Kalıcı olarak silinsin mi?", "Bu işlem geri alınamaz.", "Kalıcı sil"))
+    act(() => api("/api/trash/empty", {ids: [t.id]}), "Kalıcı silindi");
+}
+
+// ---------- görüntüleyici ----------
+const V = $("#viewer");
+function viewSize() { return Math.min(3840, Math.ceil(Math.max(screen.width, screen.height) * Math.min(window.devicePixelRatio || 1, 2))); }
+function openViewer(i) {
+  S.vi = i; V.classList.add("show"); V.classList.add("hidebar");
+  S.lastGridFocus = "p:" + S.photos[i].p; showPhoto(true);
+  focusEl(V); V.tabIndex = -1; V.focus();
+}
+function showPhoto(scrollGrid) {
+  const p = S.photos[S.vi]; if (!p) return;
+  $("#vimg").src = `/view?p=${enc(p.p)}&s=${viewSize()}&v=${p.t}`;
+  $("#vname").textContent = p.p;
+  $("#vpos").textContent = (S.vi + 1) + " / " + S.photos.length;
+  const nx = S.photos[S.vi + 1]; if (nx) { const im = new Image(); im.src = `/view?p=${enc(nx.p)}&s=${viewSize()}&v=${nx.t}`; }
+  S.lastGridFocus = "p:" + p.p;
+}
+function step(d) {
+  if (!S.photos.length) return;
+  S.vi = (S.vi + d + S.photos.length) % S.photos.length; showPhoto();
+}
+function closeViewer() {
+  stopSlide(); V.classList.remove("show"); S.vi = -1;
+  const key = S.lastGridFocus;
+  const i = S.photos.findIndex(p => "p:" + p.p === key);
+  if (i >= S.rendered) renderMore(i + 30);
+  const el = [...document.querySelectorAll(".cell")].find(e => e.dataset.k === key) || document.querySelector(".cell") || document.querySelector(".nav");
+  if (el) focusEl(el);
+}
+function showBar(on) {
+  V.classList.toggle("hidebar", !on);
+  if (on) focusEl(V.querySelector("#vbar button")); else { V.focus(); }
+}
+V.addEventListener("mousemove", () => { if (!S.slideTimer) { V.classList.remove("hidebar"); clearTimeout(V.t); V.t = setTimeout(() => { if (!V.contains(document.activeElement) || document.activeElement === V) V.classList.add("hidebar"); }, 3000); } });
+$("#vprev").onclick = () => step(-1);
+$("#vnext").onclick = () => step(1);
+$("#vbar").addEventListener("click", e => { const b = e.target.closest("button"); if (b) viewerAction(b.dataset.a); });
+async function viewerAction(a) {
+  const p = S.photos[S.vi]; if (!p) return;
+  if (a === "close") return closeViewer();
+  if (a === "slide") return startSlide(S.vi);
+  if (a === "rotl" || a === "rotr") return act(() => api("/api/rotate", {path: p.p, deg: a === "rotr" ? 90 : -90}), "Döndürüldü");
+  if (a === "del") {
+    if (!await confirmDlg("Fotoğraf silinsin mi?", p.n + " çöp kutusuna taşınacak (PC'de de).", "Sil")) return;
+    return act(() => api("/api/delete", {paths: [p.p]}), "Çöpe taşındı");
+  }
+  if (a === "move") {
+    const dest = await pickAlbum(p.p.includes("/") ? p.p.slice(0, p.p.lastIndexOf("/")) : "");
+    if (dest === null) return;
+    return act(() => api("/api/move", {paths: [p.p], album: dest}), "Taşındı");
+  }
+}
+
+// ---------- slayt ----------
+function startSlide(i) {
+  if (!S.photos.length) return;
+  if (S.vi < 0) openViewer(i); else { S.vi = i; showPhoto(); }
+  V.classList.add("hidebar", "slide");
+  clearInterval(S.slideTimer);
+  S.slideTimer = setInterval(() => {
+    if (CFG.shuffle && S.photos.length > 1) { let n; do { n = Math.floor(Math.random() * S.photos.length); } while (n === S.vi); S.vi = n; showPhoto(); }
+    else step(1);
+  }, CFG.slideSec * 1000);
+  keepAwake(true); toast("Slayt başladı · durdurmak için bir tuşa bas");
+  V.focus();
+}
+function stopSlide() {
+  if (!S.slideTimer) return false;
+  clearInterval(S.slideTimer); S.slideTimer = null; V.classList.remove("slide"); keepAwake(false); toast("Slayt durdu");
+  return true;
+}
+function keepAwake(on) { try { window.Android && Android.keepScreenOn(on); } catch (e) {} }
+
+// ---------- pencereler ----------
+let modalResolve = null, modalPrevFocus = null;
+function openModal(html, onReady) {
+  return new Promise(res => {
+    modalPrevFocus = document.activeElement;
+    modalResolve = res;
+    $("#modal").innerHTML = html; $("#modalbg").classList.add("show");
+    onReady && onReady($("#modal"));
+    const first = $("#modal").querySelector("input,button.primary,button");
+    if (first) focusEl(first);
+  });
+}
+function closeModal(val) {
+  $("#modalbg").classList.remove("show"); $("#modal").innerHTML = "";
+  const r = modalResolve; modalResolve = null;
+  if (modalPrevFocus && document.contains(modalPrevFocus)) focusEl(modalPrevFocus); else if (S.vi >= 0) V.focus();
+  r && r(val);
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+function confirmDlg(title, text, ok) {
+  return openModal(`<h3>${esc(title)}</h3><p>${esc(text)}</p><div class="row"><button data-v="0">Vazgeç</button><button class="danger" data-v="1">${esc(ok)}</button></div>`,
+    m => m.querySelectorAll("button").forEach(b => b.onclick = () => closeModal(b.dataset.v === "1")))
+    .then(v => !!v);
+}
+function choiceDlg(title, text, opts) {
+  return openModal(`<h3>${esc(title)}</h3><p>${esc(text)}</p><div class="row">${opts.map((o, i) => `<button data-i="${i}" class="${o[2] || ""}">${esc(o[1])}</button>`).join("")}</div>`,
+    m => m.querySelectorAll("button").forEach(b => b.onclick = () => closeModal(opts[+b.dataset.i][0])));
+}
+function promptDlg(title, val) {
+  return openModal(`<h3>${esc(title)}</h3><input type="text" id="pin" value="${esc(val)}" placeholder="Albüm adı"><div class="row"><button data-v="0">Vazgeç</button><button class="primary" data-v="1">Tamam</button></div>`,
+    m => {
+      const inp = m.querySelector("#pin");
+      m.querySelectorAll("button").forEach(b => b.onclick = () => closeModal(b.dataset.v === "1" ? inp.value.trim() : null));
+      inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); closeModal(inp.value.trim()); } });
+    });
+}
+function pickAlbum(current) {
+  const items = S.albums.filter(a => a.path !== current);
+  return openModal(`<h3>Hangi albüme taşınsın?</h3><div class="list">${items.map((a, i) => `<button class="nav" data-i="${i}"><span class="ph">📁</span><span class="t">${esc(a.full)}</span><span class="c">${a.count}</span></button>`).join("")}
+    <button class="nav" data-new="1"><span class="ph">＋</span><span class="t">Yeni albüm…</span></button></div><div class="row"><button data-x="1">Vazgeç</button></div>`,
+    m => m.querySelectorAll("button").forEach(b => b.onclick = async () => {
+      if (b.dataset.x) return closeModal(null);
+      if (b.dataset.new) { closeModal("__new__"); return; }
+      closeModal(items[+b.dataset.i].path);
+    })).then(async v => {
+      if (v !== "__new__") return v;
+      const name = await promptDlg("Yeni albüm", "");
+      if (!name) return null;
+      try { const r = await api("/api/album/create", {name}); return r.path; } catch (e) { toast("⚠ " + e.message); return null; }
+    });
+}
+function settingsDlg() {
+  const seg = (k, opts) => `<div class="opt" data-k="${k}">${opts.map(([v, l]) => `<button data-v="${v}" class="${String(CFG[k]) === String(v) ? "sel" : ""}">${l}</button>`).join("")}</div>`;
+  const android = !!window.Android;
+  return openModal(`<h3>Ayarlar</h3>
+    <div>Sıralama</div>${seg("sort", [["new", "Yeniden eskiye"], ["old", "Eskiden yeniye"], ["name", "İsme göre"]])}
+    <div>Slayt süresi</div>${seg("slideSec", [[3, "3 sn"], [5, "5 sn"], [10, "10 sn"], [20, "20 sn"], [60, "1 dk"]])}
+    <div>Slayt sırası</div>${seg("shuffle", [[false, "Sırayla"], [true, "Karışık"]])}
+    <p style="margin-top:10px">PC klasörü: <span id="rootp"></span></p>
+    <div class="row">${android ? '<button data-now="1">⟳ Şimdi eşitle</button><button data-srv="1">PC adresi</button>' : ""}<button class="primary" data-x="1">Kapat</button></div>`,
+    m => {
+      api("/api/info").then(i => { const r = m.querySelector("#rootp"); if (r) r.textContent = i.local ? i.root : i.root + " (" + i.host + ")"; }).catch(() => {});
+      m.querySelectorAll(".opt button").forEach(b => b.onclick = () => {
+        const k = b.parentElement.dataset.k; let v = b.dataset.v;
+        if (k === "slideSec") v = +v; if (k === "shuffle") v = v === "true";
+        CFG[k] = v; saveCfg();
+        b.parentElement.querySelectorAll("button").forEach(x => x.classList.toggle("sel", x === b));
+      });
+      m.querySelector("[data-x]").onclick = () => closeModal();
+      const s = m.querySelector("[data-srv]"); if (s) s.onclick = () => { closeModal(); try { Android.changeServer(); } catch (e) {} };
+      const nw = m.querySelector("[data-now]"); if (nw) nw.onclick = () => { api("/api/sync/now", {}).catch(() => {}); toast("Eşitleme başlatıldı"); closeModal(); };
+    }).then(() => refresh(true));
+}
+$("#btnNew").onclick = () => newAlbum("");
+$("#btnTrash").onclick = () => openView({type: "trash"});
+$("#btnSettings").onclick = settingsDlg;
+$("#modalbg").addEventListener("click", e => { if (e.target.id === "modalbg") closeModal(null); });
+
+// ---------- kumanda / klavye gezinmesi ----------
+function layer() {
+  if ($("#modalbg").classList.contains("show")) return $("#modal");
+  if (V.classList.contains("show")) return $("#vbar");
+  return $("#app");
+}
+function focusEl(el) {
+  if (!el) return;
+  el.focus({preventScroll: true});
+  if (el.scrollIntoView) el.scrollIntoView({block: "nearest", inline: "nearest"});
+  if (el.classList && el.classList.contains("cell")) {
+    const i = +el.dataset.i; if (i > S.rendered - 40) renderMore();
+  }
+}
+function moveFocus(dir) {
+  const root = layer();
+  const cands = [...root.querySelectorAll("button,input")].filter(e => !e.disabled && e.getClientRects().length);
+  const cur = document.activeElement;
+  if (!root.contains(cur) || cur === root) { focusEl(cands.find(c => c.classList.contains("on")) || cands[0]); return; }
+  const r = cur.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  let best = null, bs = Infinity;
+  for (const c of cands) {
+    if (c === cur) continue;
+    const q = c.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + q.height / 2;
+    const dx = x - cx, dy = y - cy;
+    let main, ortho;
+    if (dir === "left") { if (q.right > r.left + 2 && dx > -4) continue; main = -dx; ortho = Math.abs(dy); }
+    if (dir === "right") { if (q.left < r.right - 2 && dx < 4) continue; main = dx; ortho = Math.abs(dy); }
+    if (dir === "up") { if (q.bottom > r.top + 2 && dy > -4) continue; main = -dy; ortho = Math.abs(dx); }
+    if (dir === "down") { if (q.top < r.bottom - 2 && dy < 4) continue; main = dy; ortho = Math.abs(dx); }
+    if (main <= 0) continue;
+    const s = main + ortho * 2.5;
+    if (s < bs) { bs = s; best = c; }
+  }
+  if (best && dir === "left" && !$("#side").contains(cur) && $("#side").contains(best)) best = document.querySelector("#side .nav.on") || best;
+  if (best) focusEl(best);
+}
+// Android geri tuşu ve PC'de Esc. true dönerse uygulama kapanmaz.
+window.fotoBack = function () {
+  if ($("#modalbg").classList.contains("show")) { closeModal(null); return true; }
+  if (V.classList.contains("show")) {
+    if (stopSlide()) return true;
+    if (!V.classList.contains("hidebar")) { showBar(false); return true; }
+    closeViewer(); return true;
+  }
+  const a = document.activeElement;
+  if (a && a.classList.contains("cell")) { const on = document.querySelector("#side .nav.on") || document.querySelector("#side .nav"); focusEl(on); return true; }
+  if (S.view.type !== "all") { openView({type: "all"}).then(() => focusEl(document.querySelector("#side .nav"))); return true; }
+  return false;
+};
+const DIRS = {ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down"};
+document.addEventListener("keydown", e => {
+  const k = e.key;
+  if (k === "Escape" || k === "GoBack" || k === "BrowserBack") { e.preventDefault(); window.fotoBack(); return; }
+  const inInput = document.activeElement && document.activeElement.tagName === "INPUT";
+  if (V.classList.contains("show") && !$("#modalbg").classList.contains("show")) {
+    if (S.slideTimer) { e.preventDefault(); stopSlide(); return; }
+    const barOpen = !V.classList.contains("hidebar") && $("#vbar").contains(document.activeElement);
+    if (!barOpen) {
+      if (k === "ArrowLeft") { e.preventDefault(); step(-1); return; }
+      if (k === "ArrowRight" || k === " ") { e.preventDefault(); step(1); return; }
+      if (k === "Enter" || k === "ArrowUp" || k === "ArrowDown") { e.preventDefault(); showBar(true); return; }
+      if (k === "Delete") { e.preventDefault(); viewerAction("del"); return; }
+      if (k === "r" || k === "R") { e.preventDefault(); viewerAction(e.shiftKey ? "rotl" : "rotr"); return; }
+      return;
+    }
+    if (k === "ArrowUp" || k === "ArrowDown") { e.preventDefault(); showBar(false); return; }
+  }
+  if (DIRS[k]) {
+    if (inInput && (k === "ArrowLeft" || k === "ArrowRight")) return;
+    e.preventDefault(); moveFocus(DIRS[k]);
+  }
+});
+
+// ---------- başlat ----------
+(async () => {
+  await refresh(false);
+  focusEl(document.querySelector("#side .nav"));
+})();
+</script>
+</body>
+</html>
