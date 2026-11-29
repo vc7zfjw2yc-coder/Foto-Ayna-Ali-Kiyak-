@@ -50,7 +50,7 @@ public class MainActivity extends Activity {
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
-        web.setBackgroundColor(0xFF0E0F12);
+        web.setBackgroundColor(0xFFFFFFFF);
         web.setFocusable(true);
         web.setFocusableInTouchMode(true);
         web.addJavascriptInterface(new Bridge(), "Android");
@@ -168,6 +168,53 @@ public class MainActivity extends Activity {
                 if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                 else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             });
+        }
+
+        @JavascriptInterface
+        public String getSaver() {
+            android.content.SharedPreferences p = getSharedPreferences("fotoayna", MODE_PRIVATE);
+            try {
+                return new org.json.JSONObject().put("album", p.getString("saverAlbum", "*"))
+                        .put("sec", p.getInt("saverSec", 15)).put("clock", p.getBoolean("saverClock", true)).toString();
+            } catch (Exception e) {
+                return "{}";
+            }
+        }
+
+        @JavascriptInterface
+        public void setSaver(String album, int sec, boolean clock) {
+            getSharedPreferences("fotoayna", MODE_PRIVATE).edit().putString("saverAlbum", album)
+                    .putInt("saverSec", sec).putBoolean("saverClock", clock).apply();
+        }
+
+        @JavascriptInterface
+        public void previewSaver() {
+            runOnUiThread(() -> startActivity(new android.content.Intent(MainActivity.this, SaverPreview.class)));
+        }
+
+        /** Sistemin ekran koruyucu ayarını açmayı dener; açamazsa false. */
+        @JavascriptInterface
+        public boolean openDreamSettings() {
+            String[] actions = {android.provider.Settings.ACTION_DREAM_SETTINGS, android.provider.Settings.ACTION_DISPLAY_SETTINGS};
+            for (String a : actions) {
+                try {
+                    android.content.Intent i = new android.content.Intent(a);
+                    i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                    if (i.resolveActivity(getPackageManager()) != null) { startActivity(i); return true; }
+                } catch (Exception ignored) {
+                }
+            }
+            return false;
+        }
+
+        @JavascriptInterface
+        public boolean isSaverActive() {
+            try {
+                String c = android.provider.Settings.Secure.getString(getContentResolver(), "screensaver_components");
+                return c != null && c.contains("com.fotoayna.tv");
+            } catch (Exception e) {
+                return false;
+            }
         }
 
         @JavascriptInterface

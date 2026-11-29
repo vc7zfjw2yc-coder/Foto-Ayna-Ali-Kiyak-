@@ -36,8 +36,8 @@ public class Store {
     }
 
     public static class Photo {
-        long t, s;
-        Photo(long t, long s) { this.t = t; this.s = s; }
+        long t, s, d;   // d: çekim tarihi
+        Photo(long t, long s, long d) { this.t = t; this.s = s; this.d = d; }
     }
 
     final File root, lib, thumbs, trashDir;
@@ -70,7 +70,7 @@ public class Store {
                 for (int i = 0; names != null && i < names.length(); i++) {
                     String k = names.getString(i);
                     JSONArray v = ps.getJSONArray(k);
-                    photos.put(k, new Photo(v.getLong(0), v.getLong(1)));
+                    photos.put(k, new Photo(v.getLong(0), v.getLong(1), v.length() > 2 ? v.getLong(2) : v.getLong(0)));
                 }
             }
             JSONArray al = st.optJSONArray("albums");
@@ -90,7 +90,7 @@ public class Store {
             JSONObject st = new JSONObject();
             JSONObject ps = new JSONObject();
             for (Map.Entry<String, Photo> e : photos.entrySet())
-                ps.put(e.getKey(), new JSONArray().put(e.getValue().t).put(e.getValue().s));
+                ps.put(e.getKey(), new JSONArray().put(e.getValue().t).put(e.getValue().s).put(e.getValue().d));
             st.put("photos", ps);
             st.put("albums", new JSONArray(albums));
             st.put("trash", trash);
@@ -195,12 +195,20 @@ public class Store {
         for (Map.Entry<String, Photo> e : photos.entrySet()) {
             String k = e.getKey();
             if (!all && !parent(k).equals(album)) continue;
-            out.put(new JSONObject().put("p", k).put("n", base(k)).put("t", e.getValue().t).put("s", e.getValue().s));
+            Photo p = e.getValue();
+            out.put(new JSONObject().put("p", k).put("n", base(k)).put("t", p.t).put("s", p.s).put("d", p.d));
         }
         return out;
     }
 
     synchronized String trashJson() { return trash.toString(); }
+
+    /** Ekran koruyucu için fotoğraf listesi (album null = hepsi). */
+    synchronized List<String> photoList(String album) {
+        List<String> out = new ArrayList<>();
+        for (String k : photos.keySet()) if (album == null || parent(k).equals(album)) out.add(k);
+        return out;
+    }
 
     synchronized boolean hasPhoto(String rel) { return photos.containsKey(rel); }
 
@@ -299,7 +307,8 @@ public class Store {
         File v = viewFile(rel), th = thumbFile(rel);
         if (v.exists()) v.renameTo(new File(holder, n + ".view"));
         if (th.exists()) th.renameTo(new File(holder, n + ".thumb"));
-        entries.put(new JSONObject().put("rel", rel).put("t", p == null ? 0 : p.t).put("s", p == null ? 0 : p.s));
+        entries.put(new JSONObject().put("rel", rel).put("t", p == null ? 0 : p.t).put("s", p == null ? 0 : p.s)
+                .put("d", p == null ? 0 : p.d));
     }
 
     synchronized void restore(JSONArray ids) throws Exception {
@@ -320,7 +329,7 @@ public class Store {
                     v.getParentFile().mkdirs();
                     new File(holder, j + ".view").renameTo(v);
                     new File(holder, j + ".thumb").renameTo(thumbFile(rel));
-                    photos.put(rel, new Photo(e.getLong("t"), e.getLong("s")));
+                    photos.put(rel, new Photo(e.getLong("t"), e.getLong("s"), e.has("d") ? e.getLong("d") : e.getLong("t")));
                 }
                 try {
                     JSONArray al = new JSONArray(readText(new File(holder, "albums.json")));
@@ -486,7 +495,8 @@ public class Store {
         for (int i = 0; i < remoteAlbums.length(); i++) albums.add(remoteAlbums.getJSONObject(i).getString("path"));
         for (int i = 0; i < remotePhotos.length(); i++) {
             JSONObject p = remotePhotos.getJSONObject(i);
-            remoteMap.put(p.getString("p"), new Photo(p.getLong("t"), p.getLong("s")));
+            long t = p.getLong("t");
+            remoteMap.put(p.getString("p"), new Photo(t, p.getLong("s"), p.has("d") ? p.getLong("d") : t));
         }
         // PC'de olmayanları sil
         for (String k : new ArrayList<>(photos.keySet())) {
@@ -509,6 +519,7 @@ public class Store {
         List<String> need = new ArrayList<>();
         for (Map.Entry<String, Photo> e : remoteMap.entrySet()) {
             Photo l = photos.get(e.getKey());
+            if (l != null) l.d = e.getValue().d;
             if (l == null || l.t != e.getValue().t || l.s != e.getValue().s || !viewFile(e.getKey()).exists())
                 need.add(e.getKey());
         }

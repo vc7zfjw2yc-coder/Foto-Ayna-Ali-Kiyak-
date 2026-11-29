@@ -19,6 +19,8 @@ import uuid
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+from datetime import datetime
+
 from PIL import Image, ImageOps
 
 try:  # iPhone HEIC fotoğrafları için (varsa)
@@ -110,8 +112,37 @@ class Library:
         self.lock = threading.RLock()
         self.index = {"albums": {}, "version": ""}
         self.wake = threading.Event()
-        self.rescan()
+        self.stopped = False
+        self.scanning = True
+        self.dates_path = os.path.join(self.meta, "dates.json")
+        try:
+            with open(self.dates_path, encoding="utf-8") as f:
+                self.dates = json.load(f)
+        except Exception:
+            self.dates = {}
         threading.Thread(target=self._watch, daemon=True).start()
+
+    def stop(self):
+        self.stopped = True
+        self.wake.set()
+
+    @staticmethod
+    def taken_date(fp, fallback):
+        """Fotoğrafın çekim tarihi (EXIF), yoksa dosya tarihi."""
+        try:
+            with Image.open(fp) as im:
+                ex = im.getexif()
+                raw = None
+                try:
+                    raw = ex.get_ifd(0x8769).get(36867) or ex.get_ifd(0x8769).get(36868)
+                except Exception:
+                    pass
+                raw = raw or ex.get(306)
+                if raw:
+                    return int(datetime.strptime(str(raw).strip()[:19], "%Y:%m:%d %H:%M:%S").timestamp())
+        except Exception:
+            pass
+        return fallback
 
     @staticmethod
     def _hide(path):
@@ -140,6 +171,7 @@ class Library:
     # ---------- tarama ----------
     def rescan(self):
         albums = {}
+        new_dates = False
         h = hashlib.sha1()
         for dirpath, dirnames, filenames in os.walk(self.root):
             dirnames[:] = sorted(d for d in dirnames if not d.startswith("."))
@@ -154,7 +186,13 @@ class Library:
                 except OSError:
                     continue
                 rp = (rel_dir + "/" + fn) if rel_dir else fn
-                photos.append({"p": rp, "n": fn, "t": int(st.st_mtime), "s": st.st_size})
+                key = f"{rp}|{st.st_mtime_ns}|{st.st_size}"
+                d = self.dates.get(key)
+                if d is None:
+                    d = self.taken_date(fp, int(st.st_mtime))
+                    self.dates[key] = d
+                    new_dates = True
+                photos.append({"p": rp, "n": fn, "t": int(st.st_mtime), "s": st.st_size, "d": d})
                 h.update(f"{rp}|{st.st_mtime_ns}|{st.st_size}\n".encode())
             albums[rel_dir] = photos
             h.update(f"D:{rel_dir}\n".encode())
@@ -165,15 +203,24 @@ class Library:
             pass
         with self.lock:
             self.index = {"albums": albums, "version": h.hexdigest()[:16]}
+        self.scanning = False
+        if new_dates:
+            live = {f"{p['p']}|" for ps in albums.values() for p in ps}
+            self.dates = {k: v for k, v in self.dates.items() if k.rsplit("|", 2)[0] + "|" in live}
+            try:
+                with open(self.dates_path, "w", encoding="utf-8") as f:
+                    json.dump(self.dates, f)
+            except OSError:
+                pass
 
     def _watch(self):
-        while True:
-            self.wake.wait(3)
-            self.wake.clear()
+        while not self.stopped:
             try:
                 self.rescan()
             except Exception as e:
                 print("Tarama hatası:", e)
+            self.wake.wait(3)
+            self.wake.clear()
 
     def changed(self):
         self.rescan()
@@ -388,10 +435,73 @@ class Library:
 
 
 LIB = None
+TV_SEEN = 0.0          # projektörün PC'ye son bağlandığı an
+WINDOW = None          # pywebview penceresi
+
+
+def set_root(path):
+    """Fotoğraf klasörünü (yeniden) seçer."""
+    global LIB
+    path = os.path.abspath(path)
+    if not os.path.isdir(path):
+        raise ValueError("Klasör bulunamadı")
+    if LIB is not None:
+        LIB.stop()
+    LIB = Library(path)
+    cfg = load_config()
+    cfg["root"] = path
+    save_config(cfg)
+    return path
+
+
+# ---------------------------------------------------------------- Windows ile başlat
+RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
+
+
+def autostart_get():
+    if os.name != "nt":
+        return None
+    try:
+        import winreg
+
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY) as k:
+            winreg.QueryValueEx(k, APP)
+            return True
+    except Exception:
+        return False
+
+
+def autostart_set(on):
+    import winreg
+
+    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY, 0, winreg.KEY_SET_VALUE) as k:
+        if on:
+            exe = sys.executable if getattr(sys, "frozen", False) else f'"{sys.executable}" "{os.path.abspath(__file__)}"'
+            cmd = f'"{exe}" --arka-planda' if getattr(sys, "frozen", False) else exe + " --arka-planda"
+            winreg.SetValueEx(k, APP, 0, winreg.REG_SZ, cmd)
+        else:
+            try:
+                winreg.DeleteValue(k, APP)
+            except FileNotFoundError:
+                pass
+
+
+def pick_folder_dialog():
+    """Klasör seçme penceresi (önce program penceresi, yoksa tkinter)."""
+    if WINDOW is not None:
+        import webview
+
+        fd = getattr(webview, "FileDialog", None)
+        kind = fd.FOLDER if fd is not None else webview.FOLDER_DIALOG
+        r = WINDOW.create_file_dialog(kind)
+        if r:
+            return r[0] if isinstance(r, (list, tuple)) else r
+        return None
+    return choose_folder()
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "FotoAyna/1.0"
+    server_version = "FotoAyna/3.0"
 
     def log_message(self, fmt, *args):
         pass
@@ -408,7 +518,13 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _seen(self):
+        global TV_SEEN
+        if self.client_address[0] not in ("127.0.0.1", "::1"):
+            TV_SEEN = time.time()
+
     def do_GET(self):
+        self._seen()
         u = urllib.parse.urlparse(self.path)
         q = {k: v[0] for k, v in urllib.parse.parse_qs(u.query).items()}
         try:
@@ -416,10 +532,19 @@ class Handler(BaseHTTPRequestHandler):
                 with open(os.path.join(resource_dir(), "index.html"), "rb") as f:
                     return self.send(200, f.read(), "text/html; charset=utf-8")
             if u.path == "/api/info":
-                return self.send(200, {"app": APP, "host": socket.gethostname(),
-                                       "root": LIB.root, "heic": HEIC})
+                return self.send(200, {
+                    "app": APP, "host": socket.gethostname(), "heic": HEIC,
+                    "root": LIB.root if LIB else None, "ips": local_ips(), "port": HTTP_PORT,
+                    "autostart": autostart_get(), "window": WINDOW is not None,
+                })
             if u.path == "/api/version":
-                return self.send(200, {"version": LIB.index["version"]})
+                seen = time.time() - TV_SEEN if TV_SEEN else None
+                return self.send(200, {
+                    "version": LIB.index["version"] if LIB else "",
+                    "pc": {"tvSeen": seen, "scanning": bool(LIB and LIB.scanning), "root": LIB.root if LIB else None},
+                })
+            if LIB is None:
+                return self.send(409, {"error": "Önce fotoğraf klasörünü seç"})
             if u.path == "/api/albums":
                 return self.send(200, LIB.album_list())
             if u.path == "/api/photos":
@@ -449,11 +574,30 @@ class Handler(BaseHTTPRequestHandler):
             self.send(500, {"error": str(e)})
 
     def do_POST(self):
+        self._seen()
         u = urllib.parse.urlparse(self.path)
         try:
             n = int(self.headers.get("Content-Length", 0))
             d = json.loads(self.rfile.read(n) or b"{}")
             r = {"ok": True}
+            # Bu ikisi yalnızca PC'nin kendi penceresinden yapılabilir
+            local = self.client_address[0] in ("127.0.0.1", "::1")
+            if u.path == "/api/root/choose":
+                if not local:
+                    return self.send(403, {"error": "Yalnızca PC'den"})
+                p = d.get("path") or pick_folder_dialog()
+                if not p:
+                    return self.send(200, {"ok": False})
+                r["root"] = set_root(p)
+                return self.send(200, r)
+            if u.path == "/api/autostart":
+                if not local:
+                    return self.send(403, {"error": "Yalnızca PC'den"})
+                autostart_set(bool(d.get("on")))
+                r["autostart"] = autostart_get()
+                return self.send(200, r)
+            if LIB is None:
+                return self.send(409, {"error": "Önce fotoğraf klasörünü seç"})
             if u.path == "/api/rotate":
                 LIB.rotate(d["path"], 90 if int(d.get("deg", 90)) > 0 else -90)
             elif u.path == "/api/delete":
@@ -497,39 +641,71 @@ def udp_discovery():
             time.sleep(1)
 
 
-def main():
-    global LIB
-    cfg = load_config()
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    root = args[0] if args else cfg.get("root")
-    if "--klasor-sec" in sys.argv or not root or not os.path.isdir(root):
-        root = choose_folder()
-        if not root or not os.path.isdir(root):
-            print("Klasör seçilmedi. Çıkılıyor.")
-            time.sleep(3)
-            return
-    cfg["root"] = root
-    save_config(cfg)
+def already_running():
+    try:
+        with socket.create_connection(("127.0.0.1", HTTP_PORT), timeout=0.5):
+            return True
+    except OSError:
+        return False
 
-    print("=" * 56)
-    print(f"  {APP} çalışıyor")
-    print(f"  Klasör : {root}")
-    print("  Taranıyor...")
-    LIB = Library(root)
-    print(f"  Fotoğraf: {LIB.album_list()['total']}  (HEIC desteği: {'var' if HEIC else 'yok'})")
-    for ip in local_ips():
-        print(f"  Projektörde bu adresi gir: {ip}")
-    print(f"  PC'de aç : http://localhost:{HTTP_PORT}")
-    print("  Kapatmak için bu pencereyi kapat.")
-    print("  (Klasörü değiştirmek için: FotoAyna.exe --klasor-sec)")
-    print("=" * 56)
+
+def main():
+    global WINDOW
+    # Pencereli (konsolsuz) sürümde print hata vermesin
+    if sys.stdout is None:
+        sys.stdout = open(os.devnull, "w")
+    if sys.stderr is None:
+        sys.stderr = open(os.devnull, "w")
+
+    url = f"http://127.0.0.1:{HTTP_PORT}/"
+    background = "--arka-planda" in sys.argv
+    browser_only = "--tarayici" in sys.argv
+    no_ui = "--tarayici-acma" in sys.argv
+
+    if already_running():
+        # Program zaten açık: yalnızca yeni bir pencere göster
+        run_ui(url, background=False, browser_only=browser_only)
+        return
+
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    root = args[0] if args else load_config().get("root")
+    if root and os.path.isdir(root):
+        set_root(root)
 
     threading.Thread(target=udp_discovery, daemon=True).start()
     srv = ThreadingHTTPServer(("0.0.0.0", HTTP_PORT), Handler)
-    if "--tarayici-acma" not in sys.argv:
-        threading.Timer(1.0, lambda: webbrowser.open(f"http://localhost:{HTTP_PORT}")).start()
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    print(f"{APP} çalışıyor: {url}  klasör: {LIB.root if LIB else '-'}  adresler: {', '.join(local_ips())}")
+
+    if no_ui:
+        try:
+            while True:
+                time.sleep(3600)
+        except KeyboardInterrupt:
+            return
+    run_ui(url, background=background, browser_only=browser_only)
+
+
+def run_ui(url, background, browser_only):
+    """Programın kendi penceresi. pywebview yoksa tarayıcıda açar."""
+    global WINDOW
+    if not browser_only:
+        try:
+            import webview
+
+            WINDOW = webview.create_window(
+                "FotoAyna", url, width=1320, height=860, min_size=(820, 560),
+                background_color="#FFFFFF", minimized=background, text_select=False,
+            )
+            webview.start(private_mode=False, storage_path=os.path.dirname(config_path()))
+            return  # pencere kapanınca program biter
+        except Exception as e:
+            print("Pencere açılamadı, tarayıcı kullanılıyor:", e)
+            WINDOW = None
+    webbrowser.open(url)
     try:
-        srv.serve_forever()
+        while True:
+            time.sleep(3600)
     except KeyboardInterrupt:
         pass
 

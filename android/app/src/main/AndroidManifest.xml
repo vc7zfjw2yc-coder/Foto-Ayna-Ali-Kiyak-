@@ -31,6 +31,22 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".SaverPreview"
+            android:exported="false"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
+
+        <service
+            android:name=".FotoDream"
+            android:exported="true"
+            android:label="FotoAyna"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
+
         <service
             android:name=".SyncJob"
             android:exported="false"

@@ -1,111 +1,219 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FotoAyna</title>
 <style>
-:root{--bg:#0e0f12;--panel:#17191e;--panel2:#20232a;--text:#eceef2;--muted:#9aa0ab;--acc:#4f8cff;--danger:#ff5d5d;--r:12px}
+:root{
+  --bg:#ffffff;--surface:#f1f3f4;--surface2:#e8eaed;--text:#1f1f1f;--muted:#5f6368;--border:#e0e3e7;
+  --acc:#1a73e8;--accbg:#e8f0fe;--acctext:#174ea6;--danger:#d93025;--dangerbg:#fce8e6;
+  --tile:#e8eaed;--shadow:0 1px 3px rgba(60,64,67,.3),0 4px 8px 3px rgba(60,64,67,.15);--focus:#1a73e8;
+}
+html[data-theme=dark]{
+  --bg:#1f1f1f;--surface:#2d2e30;--surface2:#3c4043;--text:#e8eaed;--muted:#9aa0a6;--border:#3c4043;
+  --acc:#8ab4f8;--accbg:#394457;--acctext:#d2e3fc;--danger:#f28b82;--dangerbg:#5c2b29;
+  --tile:#2d2e30;--shadow:0 1px 3px rgba(0,0,0,.5),0 4px 8px 3px rgba(0,0,0,.3);--focus:#8ab4f8;
+}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:"Google Sans","Segoe UI Variable Text","Segoe UI",Roboto,system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit}
-button{background:var(--panel2);border:0;border-radius:10px;padding:.55em 1em;cursor:pointer;outline:none;transition:transform .12s,background .12s,box-shadow .12s}
-button:hover{background:#2b2f38}
+button{border:0;background:none;cursor:pointer;outline:none;padding:0}
 :focus{outline:none}
-.f:focus,button:focus,input:focus{box-shadow:0 0 0 3px var(--bg),0 0 0 6px #fff}
-button.primary{background:var(--acc);color:#fff}
-button.danger{background:#4a2224;color:#ffb3b3}
-button.danger:focus{background:var(--danger);color:#fff}
+svg.i{width:24px;height:24px;fill:currentColor;flex:none}
+
+/* ---------- yerleşim ---------- */
 #app{display:flex;height:100vh}
-#side{width:280px;flex:none;background:var(--panel);display:flex;flex-direction:column;padding:18px 12px;gap:6px;overflow-y:auto}
-#side h1{font-size:22px;margin:4px 10px 14px;display:flex;align-items:center;gap:10px}
-#side h1 span{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#4f8cff,#a35cff);display:inline-block}
-.nav{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;padding:9px 10px;border-radius:10px}
-.nav img,.nav .ph{width:40px;height:40px;border-radius:8px;object-fit:cover;flex:none;background:#2a2d35;display:flex;align-items:center;justify-content:center;font-size:20px}
-.nav .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nav .c{color:var(--muted);font-size:13px}
-.nav.on{background:var(--panel2)}
-.nav:focus{background:var(--acc);color:#fff}
-.nav:focus .c{color:#e6edff}
-.sep{height:1px;background:#2a2d35;margin:8px 6px}
+#rail{width:256px;flex:none;display:flex;flex-direction:column;padding:12px 12px 16px 0;gap:2px}
+#brand{display:flex;align-items:center;gap:12px;padding:10px 24px 18px;font-size:22px;color:var(--muted)}
+#brand b{color:var(--text);font-weight:500}
+#brand .logo{width:32px;height:32px;border-radius:50%;background:conic-gradient(#ea4335 0 25%,#fbbc04 0 50%,#34a853 0 75%,#4285f4 0)}
+.nav{display:flex;align-items:center;gap:18px;height:48px;padding:0 24px;border-radius:0 24px 24px 0;color:var(--text);font-size:15px;font-weight:500;width:100%;text-align:left;transition:background .15s}
+.nav:hover{background:var(--surface)}
+.nav.on{background:var(--accbg);color:var(--acctext)}
+.nav:focus{box-shadow:inset 0 0 0 3px var(--focus)}
+.nav .cnt{margin-left:auto;font-size:13px;color:var(--muted);font-weight:400}
+#railspace{flex:1}
+#status{margin:0 12px 0 16px;padding:12px 14px;border-radius:12px;background:var(--surface);font-size:13px;color:var(--muted);line-height:1.45;display:flex;gap:10px;align-items:flex-start}
+#status .dot{width:10px;height:10px;border-radius:50%;background:#9aa0a6;flex:none;margin-top:4px}
+#status .dot.ok{background:#1e8e3e}#status .dot.warn{background:#f9ab00}
+#status b{color:var(--text);font-weight:500;display:block}
+
 #main{flex:1;display:flex;flex-direction:column;min-width:0}
-#head{display:flex;align-items:center;gap:10px;padding:18px 24px;flex-wrap:wrap}
-#head h2{margin:0;font-size:24px;flex:1;min-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#head small{color:var(--muted);font-weight:400;font-size:15px;margin-left:8px}
-#scroll{flex:1;overflow-y:auto;padding:4px 24px 40px}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
-.cell{position:relative;padding:0;aspect-ratio:1/1;border-radius:var(--r);overflow:hidden;background:#1d2026}
-.cell img{width:100%;height:100%;object-fit:cover;display:block}
-.cell:focus{transform:scale(1.06);z-index:2}
-.cell .lbl{position:absolute;left:0;right:0;bottom:0;padding:6px 8px;font-size:12px;background:linear-gradient(transparent,rgba(0,0,0,.8));text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cell .folder{display:flex;align-items:center;justify-content:center;height:100%;font-size:54px}
-.empty{color:var(--muted);padding:60px 0;text-align:center;font-size:18px}
-#viewer{position:fixed;inset:0;background:#000;display:none;z-index:10}
+#top{display:flex;align-items:center;gap:8px;padding:14px 24px 10px 8px;min-height:72px}
+#top h1{margin:0;font-size:22px;font-weight:400;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#top h1 small{font-size:14px;color:var(--muted);margin-left:10px}
+#top.selbar{background:var(--accbg);border-radius:0 0 0 16px}
+#top.selbar h1{color:var(--acctext)}
+.act{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 12px;border-radius:20px;color:var(--text);font-size:14px;font-weight:500;white-space:nowrap}
+.act:hover{background:var(--surface)}
+.act.primary{background:var(--acc);color:#fff}
+html[data-theme=dark] .act.primary{color:#202124}
+.act.danger{color:var(--danger)}
+.act:focus,.ib:focus{box-shadow:0 0 0 3px var(--focus);background:var(--surface)}
+.act.primary:focus{background:var(--acc)}
+.ib{width:48px;height:48px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--muted)}
+.ib:hover{background:var(--surface)}
+#scroll{flex:1;overflow-y:auto;padding:0 24px 48px 8px}
+
+/* ---------- fotoğraf ızgarası ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--tilemin,170px),1fr));gap:4px}
+.gh{grid-column:1/-1;padding:26px 4px 10px;font-size:15px;font-weight:500;display:flex;align-items:center;gap:12px}
+.gh:first-child{padding-top:6px}
+.gh small{color:var(--muted);font-weight:400}
+.tile{position:relative;aspect-ratio:1/1;background:var(--tile);overflow:hidden;border-radius:2px;transition:transform .15s}
+.tile img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .15s,border-radius .15s}
+.tile:focus{z-index:2;transform:scale(1.05);box-shadow:0 0 0 4px var(--focus),var(--shadow);border-radius:4px}
+.tile .chk{position:absolute;left:8px;top:8px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.15);opacity:0;transition:opacity .15s;display:flex;align-items:center;justify-content:center}
+.tile .chk svg{width:18px;height:18px;fill:#fff;opacity:0}
+.tile:hover .chk,.selmode .tile .chk{opacity:1}
+.tile.sel{background:var(--accbg)}
+.tile.sel img{transform:scale(.84);border-radius:10px}
+.tile.sel .chk{background:var(--acc);border-color:var(--acc);opacity:1}
+.tile.sel .chk svg{opacity:1}
+.tile .lbl{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 6px;font-size:12px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.65));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.tile .folder{display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted)}
+.tile .folder svg{width:56px;height:56px}
+
+/* ---------- albüm kartları ---------- */
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:24px 16px;padding:6px 4px}
+.card{text-align:left;border-radius:14px;padding:0;transition:transform .15s}
+.card .cv{aspect-ratio:1/1;border-radius:14px;overflow:hidden;background:var(--tile);display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.card .cv img{width:100%;height:100%;object-fit:cover;display:block}
+.card .cv svg{width:52px;height:52px}
+.card .nm{margin-top:10px;font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .sub{font-size:13px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card:focus{transform:scale(1.04)}
+.card:focus .cv{box-shadow:0 0 0 4px var(--focus),var(--shadow)}
+.card.new .cv{border:2px dashed var(--border);background:transparent;color:var(--acc)}
+
+.empty{padding:90px 20px;text-align:center;color:var(--muted);font-size:16px;line-height:1.6}
+.empty svg{width:96px;height:96px;fill:var(--surface2);display:block;margin:0 auto 14px}
+.empty b{display:block;color:var(--text);font-size:20px;font-weight:400;margin-bottom:6px}
+.banner{margin:4px 4px 18px;padding:14px 18px;border-radius:12px;background:var(--surface);color:var(--muted);font-size:14px}
+
+/* ---------- hoş geldin ---------- */
+#welcome{position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;z-index:40}
+#welcome.show{display:flex}
+#welcome .box{max-width:520px;text-align:center;padding:24px}
+#welcome .logo{width:72px;height:72px;border-radius:50%;margin:0 auto 24px;background:conic-gradient(#ea4335 0 25%,#fbbc04 0 50%,#34a853 0 75%,#4285f4 0)}
+#welcome h2{font-size:30px;font-weight:400;margin:0 0 12px}
+#welcome p{color:var(--muted);font-size:16px;line-height:1.6;margin:0 0 28px}
+
+/* ---------- görüntüleyici ---------- */
+#viewer{position:fixed;inset:0;background:#000;display:none;z-index:10;color:#fff}
 #viewer.show{display:block}
-#vimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-#vinfo{position:absolute;left:0;right:0;top:0;padding:16px 24px;background:linear-gradient(rgba(0,0,0,.7),transparent);display:flex;justify-content:space-between;font-size:15px;color:#ddd;transition:opacity .3s}
-#vbar{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);display:flex;gap:10px;background:rgba(20,22,27,.88);padding:10px;border-radius:16px;transition:opacity .25s}
-#vbar button{min-width:110px}
-#viewer.hidebar #vbar{opacity:0;pointer-events:none}
-#viewer.hidebar #vinfo{opacity:0}
-#viewer.slide #vinfo{opacity:0}
-#vhint{position:absolute;right:24px;bottom:24px;color:#aaa;font-size:13px;background:rgba(0,0,0,.5);padding:6px 10px;border-radius:8px}
-#viewer:not(.hidebar) #vhint{display:none}
-.navbtn{position:absolute;top:50%;transform:translateY(-50%);font-size:34px;background:rgba(0,0,0,.35);width:60px;height:90px;padding:0}
-#vprev{left:10px}#vnext{right:10px}
-#viewer.hidebar .navbtn{opacity:0}
-#modalbg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:20}
+#vstage{position:absolute;inset:0;right:0;transition:right .2s}
+#viewer.info #vstage{right:360px}
+#vimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .18s}
+#vimg.on{opacity:1}
+#vtop{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:4px;padding:10px 12px;background:linear-gradient(rgba(0,0,0,.6),transparent);transition:opacity .25s}
+#vtop .ib{color:#fff}
+#vtop .ib:hover,#vtop .ib:focus{background:rgba(255,255,255,.18)}
+#vtop .ib:focus{box-shadow:0 0 0 3px #fff}
+#vtitle{flex:1;min-width:0;padding:0 8px;font-size:15px;line-height:1.3}
+#vtitle small{display:block;color:#bdc1c6;font-size:13px}
+#viewer.hidebar #vtop,#viewer.hidebar .vnav{opacity:0;pointer-events:none}
+.vnav{position:absolute;top:50%;transform:translateY(-50%);width:56px;height:56px;border-radius:50%;background:rgba(32,33,36,.6);color:#fff;display:flex;align-items:center;justify-content:center;transition:opacity .25s}
+.vnav:hover{background:rgba(60,64,67,.9)}
+#vprev{left:16px}#vnext{right:16px}
+#viewer.info #vnext{right:376px}
+#viewer.info #vtop{right:360px}
+#vinfo{position:absolute;top:0;right:0;bottom:0;width:360px;background:var(--bg);color:var(--text);padding:20px 24px;transform:translateX(100%);transition:transform .2s;overflow-y:auto}
+#viewer.info #vinfo{transform:none}
+#vinfo h3{font-size:20px;font-weight:400;margin:6px 0 24px}
+#vinfo .row{display:flex;gap:18px;margin-bottom:22px;color:var(--muted)}
+#vinfo .row div{color:var(--text);font-size:14px;line-height:1.5;word-break:break-word}
+#vinfo .row small{display:block;color:var(--muted)}
+#vhint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font-size:13px;color:#e8eaed;background:rgba(32,33,36,.75);padding:8px 14px;border-radius:16px;transition:opacity .3s;pointer-events:none}
+#viewer:not(.hidebar) #vhint,#viewer.slide #vhint{opacity:0}
+
+/* ---------- pencereler ---------- */
+#modalbg{position:fixed;inset:0;background:rgba(32,33,36,.6);display:none;align-items:center;justify-content:center;z-index:30}
 #modalbg.show{display:flex}
-#modal{background:var(--panel);border-radius:18px;padding:24px;min-width:380px;max-width:90vw;max-height:84vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.5)}
-#modal h3{margin:0 0 14px;font-size:20px}
-#modal p{color:var(--muted);margin:0 0 18px}
-#modal .row{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
-#modal input[type=text]{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#0f1115;font-size:18px}
-#modal .list{display:flex;flex-direction:column;gap:4px}
-.opt{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
-.opt button.sel{background:var(--acc);color:#fff}
-#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(120px);background:#2b2f38;padding:12px 20px;border-radius:12px;z-index:30;transition:transform .25s}
-#toast.show{transform:translateX(-50%)}
-#live{width:9px;height:9px;border-radius:50%;background:#3ccf7a;display:inline-block;margin-left:auto}
-#live.off{background:var(--danger)}
-#live.away{background:#f0a531}
-#syncline{font-size:13px;color:var(--muted);margin:-8px 10px 10px;line-height:1.4}
-#syncline b{color:var(--text);font-weight:500}
-@media (max-width:1100px){#side{width:230px}#grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}#head h2{font-size:20px}button{padding:.45em .8em}}
+#modal{background:var(--bg);border-radius:28px;padding:24px;width:min(560px,92vw);max-height:86vh;overflow-y:auto;box-shadow:var(--shadow)}
+#modal h3{margin:0 0 16px;font-size:22px;font-weight:400}
+#modal p{color:var(--muted);margin:0 0 8px;font-size:14px;line-height:1.55}
+#modal .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap}
+#modal .btn{height:40px;padding:0 20px;border-radius:20px;color:var(--acc);font-weight:500;font-size:14px}
+#modal .btn:hover{background:var(--accbg)}
+#modal .btn.fill{background:var(--acc);color:#fff}
+html[data-theme=dark] #modal .btn.fill{color:#202124}
+#modal .btn.red{color:var(--danger)}
+#modal .btn.red.fill{background:var(--danger);color:#fff}
+#modal .btn:focus{box-shadow:0 0 0 3px var(--focus)}
+#modal input[type=text]{width:100%;height:56px;padding:0 16px;border-radius:8px;border:1px solid var(--muted);background:transparent;font-size:16px}
+#modal input[type=text]:focus{border:2px solid var(--acc);padding:0 15px}
+.opts{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 18px}
+.chip{height:36px;padding:0 16px;border-radius:8px;border:1px solid var(--border);font-size:14px;font-weight:500;color:var(--muted)}
+.chip.sel{background:var(--accbg);color:var(--acctext);border-color:transparent}
+.chip:focus{box-shadow:0 0 0 3px var(--focus)}
+.set{border-top:1px solid var(--border);padding:16px 0 4px}
+.set:first-of-type{border-top:0;padding-top:0}
+.set .lb{font-size:14px;font-weight:500;margin-bottom:2px}
+.set .val{color:var(--muted);font-size:14px;margin:4px 0 10px;line-height:1.5;overflow-wrap:anywhere}
+.list{display:flex;flex-direction:column;gap:2px;margin:0 -12px}
+.li{display:flex;align-items:center;gap:14px;padding:8px 12px;border-radius:12px;text-align:left}
+.li:hover{background:var(--surface)}
+.li:focus{box-shadow:inset 0 0 0 3px var(--focus)}
+.li .th{width:48px;height:48px;border-radius:8px;background:var(--tile);overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.li .th img{width:100%;height:100%;object-fit:cover}
+.li .tx{flex:1;min-width:0}
+.li .tx div{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .tx small{color:var(--muted)}
+
+#toast{position:fixed;left:24px;bottom:24px;visibility:hidden;background:#323232;color:#fff;padding:14px 20px;border-radius:8px;font-size:14px;z-index:50;transform:translateY(140%);transition:transform .25s;box-shadow:var(--shadow)}
+#toast.show{transform:none;visibility:visible}
+
+/* projektör / küçük ekran */
+@media (max-width:1100px){
+  #rail{width:216px}.nav{padding:0 18px;gap:14px}#brand{padding:8px 18px 14px;font-size:20px}
+  .grid{--tilemin:132px}.agrid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+  #top h1{font-size:20px}.act{padding:0 12px 0 10px}
+}
 </style>
 </head>
 <body>
 <div id="app">
-  <aside id="side">
-    <h1><span></span>FotoAyna <i id="live" title="Bağlantı"></i></h1>
-    <div id="syncline" hidden></div>
-    <div id="albums"></div>
-    <div class="sep"></div>
-    <button class="nav" id="btnNew"><span class="ph">＋</span><span class="t">Yeni albüm</span></button>
-    <button class="nav" id="btnTrash"><span class="ph">🗑</span><span class="t">Çöp kutusu</span><span class="c" id="trashCount"></span></button>
-    <button class="nav" id="btnSettings"><span class="ph">⚙</span><span class="t">Ayarlar</span></button>
-  </aside>
+  <nav id="rail">
+    <div id="brand"><span class="logo"></span><span><b>Foto</b>Ayna</span></div>
+    <button class="nav" data-k="v:photos" data-view="photos"></button>
+    <button class="nav" data-k="v:albums" data-view="albums"></button>
+    <button class="nav" data-k="v:trash" data-view="trash"></button>
+    <button class="nav" data-k="v:settings" id="btnSettings"></button>
+    <div id="railspace"></div>
+    <div id="status"><span class="dot"></span><span id="stext">Bağlanıyor…</span></div>
+  </nav>
   <main id="main">
-    <div id="head"><h2 id="title">Yükleniyor…</h2><div id="actions" style="display:flex;gap:10px;flex-wrap:wrap"></div></div>
-    <div id="scroll"><div id="grid"></div><div id="more"></div></div>
+    <div id="top"></div>
+    <div id="scroll"><div id="content"></div></div>
   </main>
 </div>
 
 <div id="viewer" class="hidebar">
-  <img id="vimg" alt="">
-  <div id="vinfo"><span id="vname"></span><span id="vpos"></span></div>
-  <button class="navbtn" id="vprev">‹</button>
-  <button class="navbtn" id="vnext">›</button>
-  <div id="vbar">
-    <button data-a="rotl">⟲ Sola</button>
-    <button data-a="rotr">⟳ Sağa</button>
-    <button data-a="move">📁 Taşı</button>
-    <button data-a="slide">▶ Slayt</button>
-    <button data-a="del" class="danger">🗑 Sil</button>
-    <button data-a="close">✕ Kapat</button>
+  <div id="vstage"><img id="vimg" alt=""></div>
+  <button class="vnav" id="vprev" tabindex="-1"></button>
+  <button class="vnav" id="vnext" tabindex="-1"></button>
+  <div id="vtop">
+    <button class="ib" data-a="close" title="Geri"></button>
+    <div id="vtitle"></div>
+    <button class="ib" data-a="slide" title="Slayt gösterisi"></button>
+    <button class="ib" data-a="rotl" title="Sola döndür"></button>
+    <button class="ib" data-a="rotr" title="Sağa döndür"></button>
+    <button class="ib" data-a="move" title="Albüme taşı"></button>
+    <button class="ib" data-a="info" title="Bilgi"></button>
+    <button class="ib" data-a="del" title="Sil"></button>
   </div>
-  <div id="vhint">OK: menü · ◀ ▶: geçiş</div>
+  <div id="vinfo"></div>
+  <div id="vhint">OK: menü · ◀ ▶ geçiş</div>
 </div>
+
+<div id="welcome"><div class="box">
+  <div class="logo"></div>
+  <h2>FotoAyna'ya hoş geldin</h2>
+  <p>Fotoğraflarının durduğu klasörü seç. FotoAyna bu klasörü projektörle eşitler; alt klasörler albüm olarak görünür.</p>
+  <button class="act primary" id="btnPick" style="height:48px;padding:0 28px;font-size:15px">Fotoğraf klasörünü seç</button>
+</div></div>
 
 <div id="modalbg"><div id="modal"></div></div>
 <div id="toast"></div>
@@ -113,19 +221,56 @@ button.danger:focus{background:var(--danger);color:#fff}
 <script>
 "use strict";
 const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
 const enc = encodeURIComponent;
-const S = {
-  albums: [], total: 0, version: "", trash: [],
-  view: {type: "all"}, photos: [], rendered: 0,
-  vi: -1, slideTimer: null, busy: false
-};
-const CHUNK = 150;
+const IS_TV = !!window.Android;
 
-// ---------- ayarlar ----------
-const DEF = {sort: "new", slideSec: 5, shuffle: false};
+// ---------- simgeler ----------
+const P = {
+  photos: "M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z",
+  albums: "M22 16V4c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2zm-11-4l2.03 2.71L16 11l4 5H8l3-4zM2 6v14c0 1.1.9 2 2 2h14v-2H4V6H2z",
+  trash: "M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z",
+  settings: "M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.488.488 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z",
+  back: "M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z",
+  rotl: "M7.11 8.53L5.7 7.11C4.8 8.27 4.24 9.61 4.07 11h2.02c.14-.87.49-1.72 1.02-2.47zM6.09 13H4.07c.17 1.39.72 2.73 1.62 3.89l1.41-1.42c-.52-.75-.87-1.59-1.01-2.47zm1.01 5.32c1.16.9 2.51 1.44 3.9 1.61V17.9c-.87-.15-1.71-.49-2.46-1.03L7.1 18.32zM13 4.07V1L8.45 5.55 13 10V6.09c2.84.48 5 2.94 5 5.91s-2.16 5.43-5 5.91v2.02c3.95-.49 7-3.85 7-7.93s-3.05-7.44-7-7.93z",
+  rotr: "M15.55 5.55L11 1v3.07C7.06 4.56 4 7.92 4 12s3.05 7.44 7 7.93v-2.02c-2.84-.48-5-2.94-5-5.91s2.16-5.43 5-5.91V10l4.55-4.45zM19.93 11c-.17-1.39-.72-2.73-1.62-3.89l-1.42 1.42c.54.75.88 1.6 1.02 2.47h2.02zM13 17.9v2.02c1.39-.17 2.74-.71 3.9-1.61l-1.44-1.44c-.75.54-1.59.89-2.46 1.03zm3.89-2.42l1.42 1.41c.9-1.16 1.45-2.5 1.62-3.89h-2.02c-.14.87-.48 1.72-1.02 2.48z",
+  move: "M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9h-4v4h-2v-4H9V9h4V5h2v4h4v2z",
+  slide: "M8 5v14l11-7z",
+  info: "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z",
+  check: "M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z",
+  close: "M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z",
+  plus: "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z",
+  restore: "M13 3a9 9 0 00-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0013 21a9 9 0 000-18z",
+  edit: "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 000-1.41l-2.34-2.34a.996.996 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z",
+  select: "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z",
+  folder: "M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z",
+  prev: "M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z",
+  next: "M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z",
+  cal: "M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20a2 2 0 002 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11z",
+  image: "M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z",
+};
+const ic = n => `<svg class="i" viewBox="0 0 24 24"><path d="${P[n]}"/></svg>`;
+
+// ---------- durum ----------
+const S = {
+  info: {}, albums: [], total: 0, version: "", trash: [],
+  view: {type: "photos"}, photos: [], items: [], rendered: 0,
+  sel: new Set(), selMode: false,
+  vi: -1, slideTimer: null, busy: false, scanning: false
+};
+const CHUNK = 240;
+
+const DEF = {sort: "new", slideSec: 5, shuffle: false, theme: "auto"};
 let CFG = Object.assign({}, DEF);
-try { Object.assign(CFG, JSON.parse(localStorage.getItem("fotoayna") || "{}")); } catch (e) {}
-function saveCfg() { try { localStorage.setItem("fotoayna", JSON.stringify(CFG)); } catch (e) {} }
+try { Object.assign(CFG, JSON.parse(localStorage.getItem("fotoayna3") || "{}")); } catch (e) {}
+function saveCfg() { try { localStorage.setItem("fotoayna3", JSON.stringify(CFG)); } catch (e) {} }
+function applyTheme() {
+  let t = CFG.theme;
+  if (t === "auto") t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  document.documentElement.dataset.theme = t;
+}
+applyTheme();
+try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme); } catch (e) {}
 
 // ---------- ağ ----------
 async function api(path, body) {
@@ -138,7 +283,7 @@ async function api(path, body) {
 }
 function toast(msg) {
   const t = $("#toast"); t.textContent = msg; t.classList.add("show");
-  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2400);
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2600);
 }
 async function act(fn, okMsg) {
   if (S.busy) return; S.busy = true;
@@ -147,244 +292,380 @@ async function act(fn, okMsg) {
   await refresh(true);
 }
 
+// ---------- tarih ----------
+const DAY = 86400000;
+function dayStart(ms) { const d = new Date(ms); d.setHours(0, 0, 0, 0); return d.getTime(); }
+function dayLabel(sec) {
+  const ms = sec * 1000, t = dayStart(Date.now()), d = dayStart(ms);
+  if (d === t) return "Bugün";
+  if (d === t - DAY) return "Dün";
+  const o = {weekday: "short", day: "numeric", month: "long"};
+  if (new Date(ms).getFullYear() !== new Date().getFullYear()) o.year = "numeric";
+  return new Date(ms).toLocaleDateString("tr-TR", o);
+}
+function fullDate(sec) {
+  return new Date(sec * 1000).toLocaleString("tr-TR", {weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit"});
+}
+function fmtSize(b) { return b < 0 ? "" : b >= 1e9 ? (b / 1e9).toFixed(1) + " GB" : b >= 1e6 ? (b / 1e6).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1e3)) + " KB"; }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const dateOf = p => p.d || p.t;
+
 // ---------- veri ----------
 function sortPhotos(list) {
   const a = list.slice();
   if (CFG.sort === "name") a.sort((x, y) => x.n.localeCompare(y.n, "tr", {numeric: true}));
-  else if (CFG.sort === "old") a.sort((x, y) => x.t - y.t);
-  else a.sort((x, y) => y.t - x.t);
+  else if (CFG.sort === "old") a.sort((x, y) => dateOf(x) - dateOf(y));
+  else a.sort((x, y) => dateOf(y) - dateOf(x));
   return a;
 }
-async function loadAlbums() {
+async function loadAll() {
   const j = await api("/api/albums");
   S.albums = j.albums; S.total = j.total; S.version = j.version;
   S.trash = await api("/api/trash");
-}
-async function loadPhotos() {
   const v = S.view;
-  if (v.type === "trash") { S.photos = S.trash; return; }
-  const q = v.type === "all" ? "all=1" : "album=" + enc(v.album);
-  S.photos = sortPhotos(await api("/api/photos?" + q));
+  if (v.type === "trash") S.photos = S.trash;
+  else if (v.type === "albums") S.photos = [];
+  else S.photos = sortPhotos(await api("/api/photos?" + (v.type === "photos" ? "all=1" : "album=" + enc(v.album))));
 }
 async function refresh(keepFocus) {
-  const fp = keepFocus ? focusKey() : null;
-  const curPhoto = S.vi >= 0 ? S.photos[S.vi] : null;
+  const fk = keepFocus ? focusKey() : null;
+  const cur = S.vi >= 0 ? S.photos[S.vi] : null;
   try {
-    await loadAlbums();
-    if (S.view.type === "album" && !S.albums.some(a => a.path === S.view.album)) S.view = {type: "all"};
-    await loadPhotos();
-    $("#live").classList.remove("off");
-  } catch (e) { $("#live").classList.add("off"); return; }
-  renderSide(); renderMain(fp);
+    if (S.view.type === "album" && !S.albums.some(a => a.path === S.view.album) && S.albums.length) S.view = {type: "albums"};
+    await loadAll();
+  } catch (e) { return; }
+  // seçimde artık olmayanları çıkar
+  const live = new Set(S.photos.map(p => p.p || p.id));
+  for (const k of [...S.sel]) if (!live.has(k)) S.sel.delete(k);
+  renderRail(); render(fk);
   if (S.vi >= 0) {
     if (!S.photos.length) return closeViewer();
-    let i = curPhoto ? S.photos.findIndex(p => p.p === curPhoto.p) : -1;
+    let i = cur ? S.photos.findIndex(p => p.p === cur.p) : -1;
     if (i < 0) i = Math.min(S.vi, S.photos.length - 1);
-    S.vi = i; showPhoto(false);
+    S.vi = i; showPhoto();
   }
 }
-function focusKey() { const a = document.activeElement; return a && a.dataset ? a.dataset.k || a.id : null; }
+function focusKey() { const a = document.activeElement; return a && a.dataset ? a.dataset.k || a.id || null : null; }
+function findKey(k) { return k ? $$("[data-k]").find(e => e.dataset.k === k) || document.getElementById(k) : null; }
 
-// ---------- canlı eşitleme ----------
-setInterval(async () => {
+// ---------- canlı eşitleme / durum ----------
+async function poll() {
   try {
     const j = await fetch("/api/version").then(r => r.json());
-    $("#live").classList.remove("off");
     if (j.sync) showSync(j.sync);
-    if (j.version !== S.version && !S.busy && !$("#modalbg").classList.contains("show")) {
+    if (j.pc) showPc(j.pc);
+    if (j.version && j.version !== S.version && !S.busy && !$("#modalbg").classList.contains("show")) {
       S.version = j.version; refresh(true);
     }
-  } catch (e) { $("#live").classList.add("off"); }
-}, 3000);
-
-// ---------- projektör eşitleme durumu ----------
-function fmtSize(b) { return b < 0 ? "" : b > 1e9 ? (b / 1e9).toFixed(1) + " GB" : Math.round(b / 1e6) + " MB"; }
+  } catch (e) { setStatus("", "Bağlantı yok", ""); }
+}
+setInterval(poll, 3000);
+function setStatus(cls, title, text) {
+  $("#status .dot").className = "dot " + cls;
+  $("#stext").innerHTML = `<b>${title}</b>${text || ""}`;
+}
+function showPc(pc) {
+  S.scanning = pc.scanning;
+  if (pc.tvSeen != null && pc.tvSeen < 20) setStatus("ok", "Projektör bağlı", "Değişiklikler anında eşitlenir");
+  else setStatus("", "Projektör bağlı değil", pc.tvSeen == null ? "Projektörde FotoAyna'yı aç" : "Projektör açılınca eşitlenir");
+}
 function showSync(y) {
-  const el = $("#syncline"); el.hidden = false;
-  const dot = $("#live"); dot.classList.toggle("away", !y.online);
-  let t;
-  if (!y.hasPc) t = "<b>PC bulunamadı</b><br>Ayarlar'dan PC'yi bağla";
-  else if (y.online && y.dlTotal > 0) t = `<b>Eşitleniyor</b> ${y.dlDone} / ${y.dlTotal}`;
-  else if (y.online) t = "<b>PC'ye bağlı</b> · güncel";
-  else t = "<b>PC kapalı</b> · kayıtlı kopya";
-  if (y.pending) t += `<br>${y.pending} değişiklik PC'ye gidecek`;
-  if (y.error) t += `<br><span style="color:#ffb3b3">${esc(y.error)}</span>`;
-  else if (!y.online && y.lastSync) t += `<br>Son eşitleme: ${new Date(y.lastSync).toLocaleString("tr-TR", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"})}`;
-  if (y.used > 0) t += ` · ${fmtSize(y.used)}`;
-  el.innerHTML = t;
+  let cls = y.online ? "ok" : "warn", title, text = "";
+  if (!y.hasPc) { cls = ""; title = "PC bulunamadı"; text = "Ayarlar'dan PC'yi bağla"; }
+  else if (y.online && y.dlTotal > 0) { title = `Eşitleniyor ${y.dlDone} / ${y.dlTotal}`; }
+  else if (y.online) { title = "PC'ye bağlı"; text = "Her şey güncel"; }
+  else { title = "PC kapalı"; text = "Kayıtlı kopya gösteriliyor"; }
+  if (y.pending) text += (text ? "<br>" : "") + `${y.pending} değişiklik PC'ye gidecek`;
+  if (y.error) text += (text ? "<br>" : "") + `<span style="color:var(--danger)">${esc(y.error)}</span>`;
+  else if (!y.online && y.lastSync) text += `<br>Son eşitleme: ${new Date(y.lastSync).toLocaleString("tr-TR", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"})}`;
+  setStatus(cls, title, text);
 }
 
-// ---------- çizim ----------
-function navBtn(k, icon, label, count, on) {
-  const b = document.createElement("button");
-  b.className = "nav" + (on ? " on" : ""); b.dataset.k = k;
-  const ic = icon ? `<img loading="lazy" src="/thumb?p=${enc(icon)}">` : `<span class="ph">🖼</span>`;
-  b.innerHTML = `${ic}<span class="t"></span><span class="c">${count}</span>`;
-  b.querySelector(".t").textContent = label;
-  return b;
+// ---------- sol menü ----------
+function renderRail() {
+  const labels = {photos: ["photos", "Fotoğraflar", S.total], albums: ["albums", "Albümler", S.albums.filter(a => a.path).length], trash: ["trash", "Çöp kutusu", S.trash.length]};
+  $$("#rail .nav[data-view]").forEach(b => {
+    const [icon, label, cnt] = labels[b.dataset.view];
+    b.innerHTML = `${ic(icon)}<span>${label}</span><span class="cnt">${cnt || ""}</span>`;
+    const t = S.view.type === "album" ? "albums" : S.view.type;
+    b.classList.toggle("on", b.dataset.view === t);
+    b.onclick = () => openView({type: b.dataset.view});
+  });
+  $("#btnSettings").innerHTML = `${ic("settings")}<span>Ayarlar</span>`;
 }
-function renderSide() {
-  const box = $("#albums"); box.innerHTML = "";
+$("#btnSettings").onclick = () => settingsDlg();
+
+// ---------- üst çubuk ----------
+function topBtn(label, icon, fn, cls, key) {
+  const b = document.createElement("button");
+  b.className = "act " + (cls || ""); b.dataset.k = "top:" + (key || label);
+  b.innerHTML = ic(icon) + `<span>${label}</span>`; b.onclick = fn; return b;
+}
+function renderTop() {
+  const top = $("#top"); top.innerHTML = ""; top.className = "";
   const v = S.view;
-  const allCover = S.albums.reduce((best, a) => a.cover ? a : best, null);
-  const all = navBtn("all", allCover && allCover.cover, "Tüm fotoğraflar", S.total, v.type === "all");
-  all.onclick = () => openView({type: "all"});
-  box.appendChild(all);
-  for (const a of S.albums) {
-    const depth = a.path ? a.path.split("/").length - 1 : 0;
-    const b = navBtn("a:" + a.path, a.cover, a.name, a.count, v.type === "album" && v.album === a.path);
-    b.style.paddingLeft = (10 + depth * 18) + "px";
-    b.title = a.full;
-    b.onclick = () => openView({type: "album", album: a.path});
-    box.appendChild(b);
+  const h = document.createElement("h1");
+  if (S.selMode) {
+    top.className = "selbar";
+    const x = document.createElement("button"); x.className = "ib"; x.dataset.k = "top:cancel"; x.innerHTML = ic("close"); x.title = "Vazgeç"; x.onclick = exitSel;
+    top.appendChild(x);
+    h.textContent = S.sel.size ? `${S.sel.size} seçildi` : "Fotoğraf seç"; top.appendChild(h);
+    top.appendChild(topBtn("Tümü", "select", () => { S.photos.forEach(p => S.sel.add(p.p || p.id)); render(focusKey()); }, "", "all"));
+    if (v.type === "trash") {
+      top.appendChild(topBtn("Geri yükle", "restore", () => selRestore(), "", "restore"));
+      top.appendChild(topBtn("Kalıcı sil", "trash", () => selPurge(), "danger", "purge"));
+    } else {
+      top.appendChild(topBtn("Albüme taşı", "move", () => selMove(), "", "move"));
+      top.appendChild(topBtn("Döndür", "rotr", () => selRotate(), "", "rot"));
+      top.appendChild(topBtn("Sil", "trash", () => selDelete(), "danger", "del"));
+    }
+    return;
   }
-  $("#trashCount").textContent = S.trash.length || "";
-  $("#btnTrash").classList.toggle("on", v.type === "trash");
+  if (v.type === "album") {
+    const b = document.createElement("button"); b.className = "ib"; b.dataset.k = "top:back"; b.innerHTML = ic("back"); b.title = "Albümler";
+    b.onclick = () => openView({type: "albums"}); top.appendChild(b);
+  } else h.style.paddingLeft = "16px";
+  const a = curAlbum();
+  const title = {photos: "Fotoğraflar", albums: "Albümler", trash: "Çöp kutusu", album: a ? a.name : "Albüm"}[v.type];
+  h.innerHTML = esc(title);
+  if (v.type === "album" && a) h.innerHTML += `<small>${a.count} öğe${a.path.includes("/") ? " · " + esc(a.path.slice(0, a.path.lastIndexOf("/"))) : ""}</small>`;
+  if (v.type === "photos") h.innerHTML += `<small>${S.total} öğe</small>`;
+  top.appendChild(h);
+  const has = S.photos.length > 0;
+  if ((v.type === "photos" || v.type === "album") && has) {
+    top.appendChild(topBtn("Slayt", "slide", () => startSlide(0), "primary", "slide"));
+    top.appendChild(topBtn("Seç", "select", () => enterSel(), "", "sel"));
+  }
+  if (v.type === "album" && v.album) {
+    top.appendChild(topBtn("Yeniden adlandır", "edit", renameAlbum, "", "ren"));
+    top.appendChild(topBtn("Alt albüm", "plus", () => newAlbum(v.album), "", "sub"));
+    top.appendChild(topBtn("Albümü sil", "trash", deleteAlbum, "danger", "adel"));
+  }
+  if (v.type === "albums") top.appendChild(topBtn("Yeni albüm", "plus", () => newAlbum(""), "primary", "new"));
+  if (v.type === "trash" && has) {
+    top.appendChild(topBtn("Seç", "select", () => enterSel(), "", "sel"));
+    top.appendChild(topBtn("Tümünü geri yükle", "restore", () => act(() => api("/api/trash/restore", {ids: S.trash.map(t => t.id)}), "Geri yüklendi"), "", "rall"));
+    top.appendChild(topBtn("Çöpü boşalt", "trash", async () => { if (await confirmDlg("Çöp kutusu boşaltılsın mı?", `${S.trash.length} öğe kalıcı olarak silinecek. Bu işlem geri alınamaz.`, "Boşalt")) act(() => api("/api/trash/empty", {}), "Çöp kutusu boşaltıldı"); }, "danger", "empty"));
+  }
 }
 function curAlbum() { return S.albums.find(a => a.path === S.view.album); }
-function renderMain(fk) {
-  const v = S.view, title = $("#title"), acts = $("#actions");
-  acts.innerHTML = "";
-  const add = (label, fn, cls) => { const b = document.createElement("button"); b.textContent = label; b.dataset.k = "act:" + label; if (cls) b.className = cls; b.onclick = fn; acts.appendChild(b); };
-  let name = "Tüm fotoğraflar";
-  if (v.type === "album") name = (curAlbum() || {}).full || "Albüm";
-  if (v.type === "trash") name = "Çöp kutusu";
-  title.innerHTML = ""; title.textContent = name;
-  const sm = document.createElement("small"); sm.textContent = S.photos.length + (v.type === "trash" ? " öğe" : " fotoğraf"); title.appendChild(sm);
-  if (v.type === "trash") {
-    if (S.trash.length) {
-      add("↩ Tümünü geri yükle", () => act(() => api("/api/trash/restore", {ids: S.trash.map(t => t.id)}), "Geri yüklendi"));
-      add("Çöpü boşalt", async () => { if (await confirmDlg("Çöp kutusu boşaltılsın mı?", "Bu öğeler kalıcı olarak silinecek.", "Boşalt")) act(() => api("/api/trash/empty", {}), "Çöp boşaltıldı"); }, "danger");
-    }
-  } else {
-    if (S.photos.length) add("▶ Slayt gösterisi", () => startSlide(0), "primary");
-    if (v.type === "album" && v.album) {
-      add("✎ Yeniden adlandır", renameAlbum);
-      add("+ Alt albüm", () => newAlbum(v.album));
-      add("Albümü sil", deleteAlbum, "danger");
-    }
+
+// ---------- içerik ----------
+function render(fk) {
+  renderTop();
+  const c = $("#content"); c.innerHTML = "";
+  document.body.classList.toggle("selmode", S.selMode);
+  const v = S.view;
+  if (v.type === "albums") renderAlbums(c);
+  else {
+    if (v.type === "trash" && S.photos.length) c.insertAdjacentHTML("beforeend", `<div class="banner">Çöp kutusundaki öğeler sen kalıcı olarak silene kadar burada kalır. Geri yüklenen fotoğraf eski albümüne döner.</div>`);
+    if (!S.photos.length) c.insertAdjacentHTML("beforeend", emptyHtml());
+    const g = document.createElement("div"); g.className = "grid"; g.id = "grid"; c.appendChild(g);
+    buildItems(); S.rendered = 0;
+    let need = CHUNK;
+    if (fk && fk.startsWith("p:")) { const i = S.items.findIndex(it => it.p && "p:" + it.p.p === fk); if (i >= 0) need = i + 60; }
+    renderMore(need);
   }
-  S.rendered = 0; $("#grid").innerHTML = "";
-  if (!S.photos.length) {
-    $("#grid").innerHTML = `<div class="empty" style="grid-column:1/-1">${v.type === "trash" ? "Çöp kutusu boş." : "Bu albümde fotoğraf yok.<br>PC'de klasöre fotoğraf ekleyince burada görünür."}</div>`;
-  }
-  let need = CHUNK;
-  if (fk && fk.startsWith("p:")) { const i = S.photos.findIndex(p => "p:" + p.p === fk); if (i >= 0) need = i + 30; }
-  renderMore(need);
-  if (fk) { const el = [...document.querySelectorAll("[data-k]")].find(e => e.dataset.k === fk) || (fk && document.getElementById(fk)); if (el && S.vi < 0 && !$("#modalbg").classList.contains("show")) focusEl(el); }
+  const el = findKey(fk);
+  if (el && S.vi < 0 && !$("#modalbg").classList.contains("show")) focusEl(el);
+}
+function emptyHtml() {
+  const v = S.view.type;
+  if (v === "trash") return `<div class="empty">${ic("trash")}<b>Çöp kutusu boş</b>Sildiğin fotoğraflar burada görünür.</div>`;
+  if (S.scanning) return `<div class="empty">${ic("photos")}<b>Fotoğraflar taranıyor…</b>Klasör büyükse ilk tarama biraz sürebilir.</div>`;
+  if (v === "album") return `<div class="empty">${ic("albums")}<b>Bu albüm boş</b>Bir fotoğrafı açıp “Albüme taşı” ile buraya ekleyebilirsin.</div>`;
+  return `<div class="empty">${ic("photos")}<b>Henüz fotoğraf yok</b>${IS_TV ? "PC'deki FotoAyna'ya fotoğraf eklenince burada görünür." : "Seçtiğin klasöre fotoğraf ekleyince burada görünür."}</div>`;
+}
+function buildItems() {
+  const items = [];
+  const v = S.view.type;
+  if (v === "photos" && CFG.sort !== "name") {
+    let last = null, hdr = null;
+    S.photos.forEach((p, i) => {
+      const d = dayStart(dateOf(p) * 1000);
+      if (d !== last) { hdr = {h: dayLabel(dateOf(p)), n: 0}; items.push(hdr); last = d; }
+      hdr.n++; items.push({p, i});
+    });
+  } else S.photos.forEach((p, i) => items.push({p, i}));
+  S.items = items;
 }
 function renderMore(upTo) {
-  const g = $("#grid"), end = Math.min(S.photos.length, Math.max(upTo || 0, S.rendered + CHUNK));
+  const g = $("#grid"); if (!g) return;
+  const end = Math.min(S.items.length, Math.max(upTo || 0, S.rendered + CHUNK));
   const trash = S.view.type === "trash";
   const frag = document.createDocumentFragment();
-  for (let i = S.rendered; i < end; i++) {
-    const p = S.photos[i];
-    const b = document.createElement("button"); b.className = "cell"; b.dataset.i = i;
+  for (let k = S.rendered; k < end; k++) {
+    const it = S.items[k];
+    if (it.h) { const d = document.createElement("div"); d.className = "gh"; d.innerHTML = `<span>${esc(it.h)}</span><small>${it.n}</small>`; frag.appendChild(d); continue; }
+    const p = it.p, key = trash ? p.id : p.p;
+    const b = document.createElement("button"); b.className = "tile" + (S.sel.has(key) ? " sel" : ""); b.dataset.i = it.i;
+    b.dataset.k = "p:" + key;
     if (trash) {
-      b.dataset.k = "t:" + p.id;
-      b.innerHTML = p.dir ? `<div class="folder">📁</div><div class="lbl"></div>` : `<img loading="lazy" src="/trashthumb?id=${p.id}"><div class="lbl"></div>`;
-      b.querySelector(".lbl").textContent = p.orig;
-      b.onclick = () => trashItem(p);
+      b.innerHTML = (p.dir ? `<div class="folder">${ic("folder")}</div>` : `<img loading="lazy" src="/trashthumb?id=${enc(p.id)}">`) + `<div class="lbl">${esc(p.orig)}</div>`;
+      b.onclick = () => S.selMode ? toggleSel(b, key) : trashItem(p);
     } else {
-      b.dataset.k = "p:" + p.p;
       b.innerHTML = `<img loading="lazy" src="/thumb?p=${enc(p.p)}&v=${p.t}">`;
       b.title = p.n;
-      b.onclick = () => openViewer(i);
+      b.onclick = () => S.selMode ? toggleSel(b, key) : openViewer(it.i);
     }
+    const chk = document.createElement("span"); chk.className = "chk"; chk.innerHTML = `<svg viewBox="0 0 24 24"><path d="${P.check}"/></svg>`;
+    chk.onclick = e => { e.stopPropagation(); if (!S.selMode) enterSel(true); toggleSel(b, key); };
+    b.appendChild(chk);
     frag.appendChild(b);
   }
   g.appendChild(frag); S.rendered = end;
 }
 $("#scroll").addEventListener("scroll", e => {
-  const s = e.target; if (s.scrollTop + s.clientHeight > s.scrollHeight - 600 && S.rendered < S.photos.length) renderMore();
+  const s = e.target; if (s.scrollTop + s.clientHeight > s.scrollHeight - 800 && S.rendered < S.items.length) renderMore();
 });
+function renderAlbums(c) {
+  const g = document.createElement("div"); g.className = "agrid"; c.appendChild(g);
+  const nb = document.createElement("button"); nb.className = "card new"; nb.dataset.k = "a:+new";
+  nb.innerHTML = `<div class="cv">${ic("plus")}</div><div class="nm">Yeni albüm</div><div class="sub">&nbsp;</div>`;
+  nb.onclick = () => newAlbum(""); g.appendChild(nb);
+  for (const a of S.albums) {
+    const b = document.createElement("button"); b.className = "card"; b.dataset.k = "a:" + a.path;
+    const par = a.path.includes("/") ? a.path.slice(0, a.path.lastIndexOf("/")) + " · " : "";
+    b.innerHTML = `<div class="cv">${a.cover ? `<img loading="lazy" src="/thumb?p=${enc(a.cover)}">` : ic("albums")}</div><div class="nm">${esc(a.path ? a.name : "Albümsüz fotoğraflar")}</div><div class="sub">${esc(par)}${a.count} öğe</div>`;
+    b.onclick = () => openView({type: "album", album: a.path});
+    g.appendChild(b);
+  }
+}
 async function openView(v) {
   const fk = focusKey();
-  S.view = v; await loadPhotos().catch(e => toast(e.message)); renderSide(); renderMain();
+  S.view = v; S.selMode = false; S.sel.clear();
+  try { await loadAll(); } catch (e) { toast(e.message); }
+  renderRail(); render();
   $("#scroll").scrollTop = 0;
-  const el = fk && ([...document.querySelectorAll("#side [data-k]")].find(e => e.dataset.k === fk) || document.getElementById(fk));
-  focusEl(el || document.querySelector("#side .nav.on") || document.querySelector("#side .nav"));
+  const railKey = "v:" + (v.type === "album" ? "albums" : v.type);
+  if (v.type === "album") focusEl($(".tile") || findKey("top:back"));
+  else focusEl(fk && fk.startsWith("v:") ? findKey(railKey) : (findKey(railKey)));
+}
+
+// ---------- seçim ----------
+function enterSel(silent) { S.selMode = true; const fk = focusKey(); render(fk); if (!silent) { focusEl($(".tile")); toast(IS_TV ? "OK ile fotoğrafları seç" : "Fotoğraflara tıklayarak seç"); } }
+function exitSel() { S.selMode = false; S.sel.clear(); render(); focusEl($(".tile") || findKey("v:photos")); }
+function toggleSel(b, key) {
+  if (S.sel.has(key)) S.sel.delete(key); else S.sel.add(key);
+  b.classList.toggle("sel", S.sel.has(key));
+  const h = $("#top h1"); if (h) h.textContent = S.sel.size ? `${S.sel.size} seçildi` : "Fotoğraf seç";
+}
+async function selDelete() {
+  if (!S.sel.size) return toast("Önce fotoğraf seç");
+  if (!await confirmDlg(`${S.sel.size} fotoğraf silinsin mi?`, "Çöp kutusuna taşınır; oradan geri alabilirsin.", "Sil")) return;
+  const paths = [...S.sel]; S.selMode = false; S.sel.clear();
+  act(() => api("/api/delete", {paths}), `${paths.length} fotoğraf çöpe taşındı`);
+}
+async function selMove() {
+  if (!S.sel.size) return toast("Önce fotoğraf seç");
+  const dest = await pickAlbum(S.view.type === "album" ? S.view.album : null);
+  if (dest === null) return;
+  const paths = [...S.sel]; S.selMode = false; S.sel.clear();
+  act(() => api("/api/move", {paths, album: dest}), `${paths.length} fotoğraf taşındı`);
+}
+async function selRotate() {
+  if (!S.sel.size) return toast("Önce fotoğraf seç");
+  const paths = [...S.sel];
+  act(async () => { for (const p of paths) await api("/api/rotate", {path: p, deg: 90}); }, `${paths.length} fotoğraf döndürüldü`);
+}
+async function selRestore() {
+  if (!S.sel.size) return toast("Önce öğe seç");
+  const ids = [...S.sel]; S.selMode = false; S.sel.clear();
+  act(() => api("/api/trash/restore", {ids}), "Geri yüklendi");
+}
+async function selPurge() {
+  if (!S.sel.size) return toast("Önce öğe seç");
+  if (!await confirmDlg(`${S.sel.size} öğe kalıcı olarak silinsin mi?`, "Bu işlem geri alınamaz.", "Kalıcı sil")) return;
+  const ids = [...S.sel]; S.selMode = false; S.sel.clear();
+  act(() => api("/api/trash/empty", {ids}), "Kalıcı olarak silindi");
 }
 
 // ---------- albüm işlemleri ----------
 async function newAlbum(parent) {
-  const name = await promptDlg(parent ? "Yeni alt albüm" : "Yeni albüm", "");
+  const name = await promptDlg(parent ? "Alt albüm oluştur" : "Yeni albüm", "", "Albüm adı");
   if (!name) return;
   let path;
   await act(async () => { path = (await api("/api/album/create", {name, parent: parent || ""})).path; }, "Albüm oluşturuldu");
-  if (path !== undefined) { await openView({type: "album", album: path}); focusEl(document.querySelector("#side .nav.on")); }
+  if (path !== undefined) openView({type: "album", album: path});
 }
 async function renameAlbum() {
   const a = curAlbum(); if (!a) return;
-  const name = await promptDlg("Albümü yeniden adlandır", a.name);
+  const name = await promptDlg("Albümü yeniden adlandır", a.name, "Albüm adı");
   if (!name || name === a.name) return;
   let path;
-  await act(async () => { path = (await api("/api/album/rename", {path: a.path, name})).path; }, "Ad değiştirildi");
-  if (path) { await openView({type: "album", album: path}); focusEl(document.querySelector("#side .nav.on")); }
+  await act(async () => { path = (await api("/api/album/rename", {path: a.path, name})).path; }, "Albüm adı değiştirildi");
+  if (path) { S.view = {type: "album", album: path}; await refresh(); }
 }
 async function deleteAlbum() {
   const a = curAlbum(); if (!a) return;
-  if (!await confirmDlg(`"${a.name}" silinsin mi?`, `Albüm ve içindeki ${a.count} fotoğraf (alt albümler dahil) çöp kutusuna taşınacak. Oradan geri alabilirsin.`, "Sil")) return;
-  S.view = {type: "all"};
+  if (!await confirmDlg(`"${a.name}" silinsin mi?`, `Albüm ve içindeki ${a.count} fotoğraf (alt albümler dahil) çöp kutusuna taşınır. Oradan geri alabilirsin.`, "Albümü sil")) return;
+  S.view = {type: "albums"};
   await act(() => api("/api/album/delete", {path: a.path}), "Albüm çöpe taşındı");
+  focusEl(findKey("v:albums"));
 }
 async function trashItem(t) {
-  const r = await choiceDlg(t.orig, "Silinme: " + new Date(t.time * 1000).toLocaleString("tr-TR"),
-    [["restore", "↩ Geri yükle", "primary"], ["kill", "Kalıcı sil", "danger"], ["", "Vazgeç"]]);
+  const r = await choiceDlg(t.orig, "Silinme tarihi: " + fullDate(t.time),
+    [["", "Vazgeç"], ["kill", "Kalıcı sil", "red"], ["restore", "Geri yükle", "fill"]]);
   if (r === "restore") act(() => api("/api/trash/restore", {ids: [t.id]}), "Geri yüklendi");
   if (r === "kill" && await confirmDlg("Kalıcı olarak silinsin mi?", "Bu işlem geri alınamaz.", "Kalıcı sil"))
-    act(() => api("/api/trash/empty", {ids: [t.id]}), "Kalıcı silindi");
+    act(() => api("/api/trash/empty", {ids: [t.id]}), "Kalıcı olarak silindi");
 }
 
 // ---------- görüntüleyici ----------
 const V = $("#viewer");
+$$("#vtop [data-a]").forEach(b => b.innerHTML = ic({close: "back", slide: "slide", rotl: "rotl", rotr: "rotr", move: "move", info: "info", del: "trash"}[b.dataset.a]));
+$("#vprev").innerHTML = ic("prev"); $("#vnext").innerHTML = ic("next");
 function viewSize() { return Math.min(3840, Math.ceil(Math.max(screen.width, screen.height) * Math.min(window.devicePixelRatio || 1, 2))); }
 function openViewer(i) {
-  S.vi = i; V.classList.add("show"); V.classList.add("hidebar");
-  S.lastGridFocus = "p:" + S.photos[i].p; showPhoto(true);
-  focusEl(V); V.tabIndex = -1; V.focus();
+  S.vi = i; V.classList.add("show", "hidebar"); V.classList.remove("info", "slide");
+  showPhoto(); V.tabIndex = -1; V.focus();
 }
-function showPhoto(scrollGrid) {
+function showPhoto() {
   const p = S.photos[S.vi]; if (!p) return;
-  $("#vimg").src = `/view?p=${enc(p.p)}&s=${viewSize()}&v=${p.t}`;
-  $("#vname").textContent = p.p;
-  $("#vpos").textContent = (S.vi + 1) + " / " + S.photos.length;
+  const img = $("#vimg"), src = `/view?p=${enc(p.p)}&s=${viewSize()}&v=${p.t}`;
+  if (img.dataset.src !== src) {
+    img.classList.remove("on"); img.dataset.src = src;
+    img.onload = () => img.classList.add("on"); img.src = src;
+  }
+  const album = p.p.includes("/") ? p.p.slice(0, p.p.lastIndexOf("/")) : "";
+  $("#vtitle").innerHTML = `${esc(fullDate(dateOf(p)))}<small>${esc(album || "Albümsüz")} · ${S.vi + 1} / ${S.photos.length}</small>`;
+  $("#vinfo").innerHTML = `<h3>Bilgi</h3>
+    <div class="row">${ic("cal")}<div>${esc(fullDate(dateOf(p)))}<small>${p.d && p.d !== p.t ? "Çekim tarihi" : "Dosya tarihi"}</small></div></div>
+    <div class="row">${ic("image")}<div>${esc(p.n)}<small>${fmtSize(p.s)}</small></div></div>
+    <div class="row">${ic("albums")}<div>${esc(album || "Albümsüz fotoğraflar")}<small>Albüm</small></div></div>`;
+  S.lastKey = "p:" + p.p;
   const nx = S.photos[S.vi + 1]; if (nx) { const im = new Image(); im.src = `/view?p=${enc(nx.p)}&s=${viewSize()}&v=${nx.t}`; }
-  S.lastGridFocus = "p:" + p.p;
 }
-function step(d) {
-  if (!S.photos.length) return;
-  S.vi = (S.vi + d + S.photos.length) % S.photos.length; showPhoto();
-}
+function step(d) { if (!S.photos.length) return; S.vi = (S.vi + d + S.photos.length) % S.photos.length; showPhoto(); }
 function closeViewer() {
-  stopSlide(); V.classList.remove("show"); S.vi = -1;
-  const key = S.lastGridFocus;
-  const i = S.photos.findIndex(p => "p:" + p.p === key);
-  if (i >= S.rendered) renderMore(i + 30);
-  const el = [...document.querySelectorAll(".cell")].find(e => e.dataset.k === key) || document.querySelector(".cell") || document.querySelector(".nav");
-  if (el) focusEl(el);
+  stopSlide(); V.classList.remove("show", "info"); S.vi = -1;
+  const k = S.lastKey, ii = S.items.findIndex(it => it.p && "p:" + it.p.p === k);
+  if (ii >= S.rendered) renderMore(ii + 60);
+  focusEl(findKey(k) || $(".tile") || findKey("v:photos"));
 }
-function showBar(on) {
-  V.classList.toggle("hidebar", !on);
-  if (on) focusEl(V.querySelector("#vbar button")); else { V.focus(); }
-}
-V.addEventListener("mousemove", () => { if (!S.slideTimer) { V.classList.remove("hidebar"); clearTimeout(V.t); V.t = setTimeout(() => { if (!V.contains(document.activeElement) || document.activeElement === V) V.classList.add("hidebar"); }, 3000); } });
+function showBar(on) { V.classList.toggle("hidebar", !on); if (on) focusEl($("#vtop .ib")); else V.focus(); }
+V.addEventListener("mousemove", () => {
+  if (S.slideTimer) return;
+  V.classList.remove("hidebar"); clearTimeout(V.t);
+  V.t = setTimeout(() => { if (!$("#vtop").contains(document.activeElement) && !V.classList.contains("info")) V.classList.add("hidebar"); }, 2500);
+});
 $("#vprev").onclick = () => step(-1);
 $("#vnext").onclick = () => step(1);
-$("#vbar").addEventListener("click", e => { const b = e.target.closest("button"); if (b) viewerAction(b.dataset.a); });
+$("#vtop").addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b) viewerAction(b.dataset.a); });
 async function viewerAction(a) {
   const p = S.photos[S.vi]; if (!p) return;
   if (a === "close") return closeViewer();
   if (a === "slide") return startSlide(S.vi);
-  if (a === "rotl" || a === "rotr") return act(() => api("/api/rotate", {path: p.p, deg: a === "rotr" ? 90 : -90}), "Döndürüldü");
+  if (a === "info") { V.classList.toggle("info"); return; }
+  if (a === "rotl" || a === "rotr") return act(() => api("/api/rotate", {path: p.p, deg: a === "rotr" ? 90 : -90}));
   if (a === "del") {
-    if (!await confirmDlg("Fotoğraf silinsin mi?", p.n + " çöp kutusuna taşınacak (PC'de de).", "Sil")) return;
-    return act(() => api("/api/delete", {paths: [p.p]}), "Çöpe taşındı");
+    if (!await confirmDlg("Fotoğraf silinsin mi?", "Çöp kutusuna taşınır; PC'de ve projektörde birlikte silinir. Oradan geri alabilirsin.", "Sil")) return;
+    return act(() => api("/api/delete", {paths: [p.p]}), "Çöp kutusuna taşındı");
   }
   if (a === "move") {
     const dest = await pickAlbum(p.p.includes("/") ? p.p.slice(0, p.p.lastIndexOf("/")) : "");
     if (dest === null) return;
-    return act(() => api("/api/move", {paths: [p.p], album: dest}), "Taşındı");
+    return act(() => api("/api/move", {paths: [p.p], album: dest}), "Albüme taşındı");
   }
 }
 
@@ -392,117 +673,176 @@ async function viewerAction(a) {
 function startSlide(i) {
   if (!S.photos.length) return;
   if (S.vi < 0) openViewer(i); else { S.vi = i; showPhoto(); }
-  V.classList.add("hidebar", "slide");
+  V.classList.add("hidebar", "slide"); V.classList.remove("info");
   clearInterval(S.slideTimer);
   S.slideTimer = setInterval(() => {
     if (CFG.shuffle && S.photos.length > 1) { let n; do { n = Math.floor(Math.random() * S.photos.length); } while (n === S.vi); S.vi = n; showPhoto(); }
     else step(1);
   }, CFG.slideSec * 1000);
-  keepAwake(true); toast("Slayt başladı · durdurmak için bir tuşa bas");
-  V.focus();
+  keepAwake(true); toast("Slayt gösterisi · durdurmak için bir tuşa bas"); V.focus();
 }
 function stopSlide() {
   if (!S.slideTimer) return false;
-  clearInterval(S.slideTimer); S.slideTimer = null; V.classList.remove("slide"); keepAwake(false); toast("Slayt durdu");
+  clearInterval(S.slideTimer); S.slideTimer = null; V.classList.remove("slide"); keepAwake(false); toast("Slayt gösterisi durdu");
   return true;
 }
 function keepAwake(on) { try { window.Android && Android.keepScreenOn(on); } catch (e) {} }
 
 // ---------- pencereler ----------
-let modalResolve = null, modalPrevFocus = null;
+let modalResolve = null, modalPrev = null;
 function openModal(html, onReady) {
   return new Promise(res => {
-    modalPrevFocus = document.activeElement;
-    modalResolve = res;
+    modalPrev = document.activeElement; modalResolve = res;
     $("#modal").innerHTML = html; $("#modalbg").classList.add("show");
     onReady && onReady($("#modal"));
-    const first = $("#modal").querySelector("input,button.primary,button");
-    if (first) focusEl(first);
+    const md = $("#modal");
+    focusEl(md.querySelector("input") || md.querySelector(".btn.fill") || md.querySelector(".li,.chip") || md.querySelector(".btn"));
   });
 }
 function closeModal(val) {
+  if (!$("#modalbg").classList.contains("show")) return;
   $("#modalbg").classList.remove("show"); $("#modal").innerHTML = "";
   const r = modalResolve; modalResolve = null;
-  if (modalPrevFocus && document.contains(modalPrevFocus)) focusEl(modalPrevFocus); else if (S.vi >= 0) V.focus();
+  if (modalPrev && document.contains(modalPrev) && modalPrev.getClientRects().length) focusEl(modalPrev); else if (S.vi >= 0) V.focus();
   r && r(val);
 }
-const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 function confirmDlg(title, text, ok) {
-  return openModal(`<h3>${esc(title)}</h3><p>${esc(text)}</p><div class="row"><button data-v="0">Vazgeç</button><button class="danger" data-v="1">${esc(ok)}</button></div>`,
-    m => m.querySelectorAll("button").forEach(b => b.onclick = () => closeModal(b.dataset.v === "1")))
-    .then(v => !!v);
+  return openModal(`<h3>${esc(title)}</h3><p>${esc(text)}</p><div class="btns"><button class="btn" data-v="0">Vazgeç</button><button class="btn red fill" data-v="1">${esc(ok)}</button></div>`,
+    m => m.querySelectorAll(".btn").forEach(b => b.onclick = () => closeModal(b.dataset.v === "1"))).then(v => !!v);
 }
 function choiceDlg(title, text, opts) {
-  return openModal(`<h3>${esc(title)}</h3><p>${esc(text)}</p><div class="row">${opts.map((o, i) => `<button data-i="${i}" class="${o[2] || ""}">${esc(o[1])}</button>`).join("")}</div>`,
-    m => m.querySelectorAll("button").forEach(b => b.onclick = () => closeModal(opts[+b.dataset.i][0])));
+  return openModal(`<h3>${esc(title)}</h3><p>${esc(text)}</p><div class="btns">${opts.map((o, i) => `<button class="btn ${o[2] || ""}" data-i="${i}">${esc(o[1])}</button>`).join("")}</div>`,
+    m => m.querySelectorAll(".btn").forEach(b => b.onclick = () => closeModal(opts[+b.dataset.i][0])));
 }
-function promptDlg(title, val) {
-  return openModal(`<h3>${esc(title)}</h3><input type="text" id="pin" value="${esc(val)}" placeholder="Albüm adı"><div class="row"><button data-v="0">Vazgeç</button><button class="primary" data-v="1">Tamam</button></div>`,
+function promptDlg(title, val, ph) {
+  return openModal(`<h3>${esc(title)}</h3><input type="text" id="pin" value="${esc(val)}" placeholder="${esc(ph || "")}"><div class="btns"><button class="btn" data-v="0">Vazgeç</button><button class="btn fill" data-v="1">Tamam</button></div>`,
     m => {
       const inp = m.querySelector("#pin");
-      m.querySelectorAll("button").forEach(b => b.onclick = () => closeModal(b.dataset.v === "1" ? inp.value.trim() : null));
+      m.querySelectorAll(".btn").forEach(b => b.onclick = () => closeModal(b.dataset.v === "1" ? inp.value.trim() : null));
       inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); closeModal(inp.value.trim()); } });
     });
 }
 function pickAlbum(current) {
   const items = S.albums.filter(a => a.path !== current);
-  return openModal(`<h3>Hangi albüme taşınsın?</h3><div class="list">${items.map((a, i) => `<button class="nav" data-i="${i}"><span class="ph">📁</span><span class="t">${esc(a.full)}</span><span class="c">${a.count}</span></button>`).join("")}
-    <button class="nav" data-new="1"><span class="ph">＋</span><span class="t">Yeni albüm…</span></button></div><div class="row"><button data-x="1">Vazgeç</button></div>`,
-    m => m.querySelectorAll("button").forEach(b => b.onclick = async () => {
+  return openModal(`<h3>Albüme taşı</h3><div class="list">
+    <button class="li" data-new="1"><span class="th">${ic("plus")}</span><span class="tx"><div>Yeni albüm</div></span></button>
+    ${items.map((a, i) => `<button class="li" data-i="${i}"><span class="th">${a.cover ? `<img src="/thumb?p=${enc(a.cover)}">` : ic("albums")}</span><span class="tx"><div>${esc(a.path ? a.full : "Albümsüz fotoğraflar")}</div><small>${a.count} öğe</small></span></button>`).join("")}
+    </div><div class="btns"><button class="btn" data-x="1">Vazgeç</button></div>`,
+    m => m.querySelectorAll("button").forEach(b => b.onclick = () => {
       if (b.dataset.x) return closeModal(null);
-      if (b.dataset.new) { closeModal("__new__"); return; }
+      if (b.dataset.new) return closeModal("__new__");
       closeModal(items[+b.dataset.i].path);
     })).then(async v => {
       if (v !== "__new__") return v;
-      const name = await promptDlg("Yeni albüm", "");
+      const name = await promptDlg("Yeni albüm", "", "Albüm adı");
       if (!name) return null;
-      try { const r = await api("/api/album/create", {name}); return r.path; } catch (e) { toast("⚠ " + e.message); return null; }
+      try { return (await api("/api/album/create", {name})).path; } catch (e) { toast("⚠ " + e.message); return null; }
     });
 }
-function settingsDlg() {
-  const seg = (k, opts) => `<div class="opt" data-k="${k}">${opts.map(([v, l]) => `<button data-v="${v}" class="${String(CFG[k]) === String(v) ? "sel" : ""}">${l}</button>`).join("")}</div>`;
-  const android = !!window.Android;
-  return openModal(`<h3>Ayarlar</h3>
-    <div>Sıralama</div>${seg("sort", [["new", "Yeniden eskiye"], ["old", "Eskiden yeniye"], ["name", "İsme göre"]])}
-    <div>Slayt süresi</div>${seg("slideSec", [[3, "3 sn"], [5, "5 sn"], [10, "10 sn"], [20, "20 sn"], [60, "1 dk"]])}
-    <div>Slayt sırası</div>${seg("shuffle", [[false, "Sırayla"], [true, "Karışık"]])}
-    <p style="margin-top:10px">PC klasörü: <span id="rootp"></span></p>
-    <div class="row">${android ? '<button data-now="1">⟳ Şimdi eşitle</button><button data-srv="1">PC adresi</button>' : ""}<button class="primary" data-x="1">Kapat</button></div>`,
+async function settingsDlg() {
+  let info = {};
+  try { info = await api("/api/info"); } catch (e) {}
+  const seg = (k, opts) => `<div class="opts" data-k="${k}">${opts.map(([v, l]) => `<button class="chip ${String(CFG[k]) === String(v) ? "sel" : ""}" data-v="${v}">${l}</button>`).join("")}</div>`;
+  let extra = "";
+  if (IS_TV) {
+    let sv = {album: "*", sec: 15, clock: true}, active = false;
+    try { sv = Object.assign(sv, JSON.parse(Android.getSaver())); active = Android.isSaverActive(); } catch (e) {}
+    const albs = [["*", "Tüm fotoğraflar"]].concat(S.albums.filter(a => a.count).map(a => [a.path, a.path ? a.name : "Albümsüz"]));
+    const sseg = (k, opts, cur) => `<div class="opts" data-sv="${k}">${opts.map(([v, l]) => `<button class="chip ${String(cur) === String(v) ? "sel" : ""}" data-v="${esc(v)}">${esc(l)}</button>`).join("")}</div>`;
+    extra = `<div class="set"><div class="lb">Ekran koruyucu ${active ? '<span style="color:#1e8e3e">· etkin</span>' : '<span style="color:var(--muted);font-weight:400">· henüz etkin değil</span>'}</div>
+      <div class="val">Projektör boşta kalınca bu albümden fotoğraflar gösterilir (PC kapalıyken de).</div>
+      ${sseg("album", albs, sv.album)}
+      ${sseg("sec", [[10, "10 sn"], [15, "15 sn"], [30, "30 sn"], [60, "1 dk"]], sv.sec)}
+      ${sseg("clock", [[true, "Saati göster"], [false, "Saati gizle"]], sv.clock)}
+      <div class="opts"><button class="chip" data-prev="1">Önizle</button><button class="chip" data-howto="1">${active ? "Ayarları aç" : "Ekran koruyucu yap"}</button></div></div>
+      <div class="set"><div class="lb">PC bağlantısı</div><div class="val">${esc(info.root || "-")}</div>
+      <div class="opts"><button class="chip" data-now="1">Şimdi eşitle</button><button class="chip" data-srv="1">PC adresini değiştir</button></div></div>`;
+  } else {
+    extra = `<div class="set"><div class="lb">Fotoğraf klasörü</div><div class="val">${esc(info.root || "Seçilmedi")}</div>
+      <div class="opts"><button class="chip" data-pick="1">Klasörü değiştir</button></div></div>
+      <div class="set"><div class="lb">Projektör bağlantısı</div><div class="val">Projektördeki FotoAyna bu PC'yi kendisi bulur. Bulamazsa projektörde şu adresi gir: <b style="color:var(--text)">${esc((info.ips || []).join(", ") || "-")}</b></div></div>
+      ${info.autostart === null || info.autostart === undefined ? "" : `<div class="set"><div class="lb">Windows açılınca başlat</div><div class="val">Açıkken program arka planda başlar, projektör her zaman eşitleyebilir.</div>
+      <div class="opts" data-auto="1"><button class="chip ${info.autostart ? "sel" : ""}" data-on="1">Açık</button><button class="chip ${info.autostart ? "" : "sel"}" data-on="0">Kapalı</button></div></div>`}`;
+  }
+  await openModal(`<h3>Ayarlar</h3>
+    <div class="set"><div class="lb">Tema</div>${seg("theme", [["auto", "Sistem"], ["light", "Açık"], ["dark", "Koyu"]])}</div>
+    <div class="set"><div class="lb">Sıralama</div>${seg("sort", [["new", "Yeniden eskiye"], ["old", "Eskiden yeniye"], ["name", "İsme göre"]])}</div>
+    <div class="set"><div class="lb">Slayt gösterisi</div>${seg("slideSec", [[3, "3 sn"], [5, "5 sn"], [10, "10 sn"], [30, "30 sn"], [60, "1 dk"]])}${seg("shuffle", [[false, "Sırayla"], [true, "Karışık"]])}</div>
+    ${extra}
+    <div class="btns"><button class="btn fill" data-x="1">Kapat</button></div>`,
     m => {
-      api("/api/info").then(i => { const r = m.querySelector("#rootp"); if (r) r.textContent = i.local ? i.root : i.root + " (" + i.host + ")"; }).catch(() => {});
-      m.querySelectorAll(".opt button").forEach(b => b.onclick = () => {
+      m.querySelectorAll(".opts[data-k] .chip").forEach(b => b.onclick = () => {
         const k = b.parentElement.dataset.k; let v = b.dataset.v;
         if (k === "slideSec") v = +v; if (k === "shuffle") v = v === "true";
-        CFG[k] = v; saveCfg();
-        b.parentElement.querySelectorAll("button").forEach(x => x.classList.toggle("sel", x === b));
+        CFG[k] = v; saveCfg(); if (k === "theme") applyTheme();
+        b.parentElement.querySelectorAll(".chip").forEach(x => x.classList.toggle("sel", x === b));
       });
       m.querySelector("[data-x]").onclick = () => closeModal();
-      const s = m.querySelector("[data-srv]"); if (s) s.onclick = () => { closeModal(); try { Android.changeServer(); } catch (e) {} };
-      const nw = m.querySelector("[data-now]"); if (nw) nw.onclick = () => { api("/api/sync/now", {}).catch(() => {}); toast("Eşitleme başlatıldı"); closeModal(); };
-    }).then(() => refresh(true));
+      const q = s => m.querySelector(s);
+      const saveSaver = () => {
+        const val = k => { const c = m.querySelector(`[data-sv="${k}"] .chip.sel`); return c ? c.dataset.v : null; };
+        try { Android.setSaver(val("album") || "*", +(val("sec") || 15), val("clock") !== "false"); } catch (e) {}
+      };
+      m.querySelectorAll("[data-sv] .chip").forEach(b => b.onclick = () => {
+        b.parentElement.querySelectorAll(".chip").forEach(x => x.classList.toggle("sel", x === b)); saveSaver();
+      });
+      if (q("[data-prev]")) q("[data-prev]").onclick = () => { saveSaver(); try { Android.previewSaver(); } catch (e) {} };
+      if (q("[data-howto]")) q("[data-howto]").onclick = () => { saveSaver(); closeModal(); setTimeout(saverHelp, 50); };
+      if (q("[data-now]")) q("[data-now]").onclick = () => { api("/api/sync/now", {}).catch(() => {}); toast("Eşitleme başlatıldı"); closeModal(); };
+      if (q("[data-srv]")) q("[data-srv]").onclick = () => { closeModal(); try { Android.changeServer(); } catch (e) {} };
+      if (q("[data-pick]")) q("[data-pick]").onclick = async () => { closeModal(); await pickRoot(); };
+      m.querySelectorAll("[data-auto] .chip").forEach(b => b.onclick = async () => {
+        try { const r = await api("/api/autostart", {on: b.dataset.on === "1"}); m.querySelectorAll("[data-auto] .chip").forEach(x => x.classList.toggle("sel", (x.dataset.on === "1") === !!r.autostart)); toast(r.autostart ? "Windows açılınca başlayacak" : "Otomatik başlatma kapatıldı"); }
+        catch (e) { toast("⚠ " + e.message); }
+      });
+    });
+  refresh(true);
 }
-$("#btnNew").onclick = () => newAlbum("");
-$("#btnTrash").onclick = () => openView({type: "trash"});
-$("#btnSettings").onclick = settingsDlg;
-$("#modalbg").addEventListener("click", e => { if (e.target.id === "modalbg") closeModal(null); });
 
-// ---------- kumanda / klavye gezinmesi ----------
+// ---------- ekran koruyucu etkinleştirme (projektör) ----------
+async function saverHelp() {
+  const r = await openModal(`<h3>FotoAyna'yı ekran koruyucu yap</h3>
+    <p><b style="color:var(--text)">1.</b> Aşağıdaki "Sistem ayarlarını aç" düğmesine bas. Açılan ekranda <b style="color:var(--text)">Ekran koruyucu</b> (veya Ortam modu) bölümünde <b style="color:var(--text)">FotoAyna</b>'yı seç.</p>
+    <p><b style="color:var(--text)">2.</b> Listede FotoAyna yoksa Google TV bunu gizliyor demektir. Aynı Wi-Fi'daki bilgisayardan bir kere şu komutu çalıştırman yeterli (projektörde Geliştirici seçenekleri → USB/Ağ hata ayıklama açık olmalı):</p>
+    <p style="font-family:Consolas,monospace;background:var(--surface);color:var(--text);padding:10px 12px;border-radius:8px;overflow-wrap:anywhere">adb shell settings put secure screensaver_components com.fotoayna.tv/.FotoDream</p>
+    <p>Sonra projektör boşta kalınca FotoAyna fotoğrafları göstermeye başlar.</p>
+    <div class="btns"><button class="btn" data-v="0">Kapat</button><button class="btn fill" data-v="1">Sistem ayarlarını aç</button></div>`,
+    m => m.querySelectorAll(".btn").forEach(b => b.onclick = () => closeModal(b.dataset.v === "1")));
+  if (r) { let ok = false; try { ok = Android.openDreamSettings(); } catch (e) {} if (!ok) toast("Ayarlar açılamadı; projektörün Ayarlar > Sistem bölümüne bak"); }
+}
+
+// ---------- klasör seçimi (PC) ----------
+async function pickRoot() {
+  try {
+    const r = await api("/api/root/choose", {});
+    if (!r.ok) return false;
+    $("#welcome").classList.remove("show");
+    toast("Klasör seçildi, fotoğraflar taranıyor…");
+    S.view = {type: "photos"}; await refresh(); focusEl(findKey("v:photos"));
+    return true;
+  } catch (e) { toast("⚠ " + e.message); return false; }
+}
+$("#btnPick").onclick = pickRoot;
+
+// ---------- kumanda / klavye ----------
 function layer() {
+  if ($("#welcome").classList.contains("show")) return $("#welcome");
   if ($("#modalbg").classList.contains("show")) return $("#modal");
-  if (V.classList.contains("show")) return $("#vbar");
+  if (V.classList.contains("show")) return $("#vtop");
   return $("#app");
 }
 function focusEl(el) {
   if (!el) return;
   el.focus({preventScroll: true});
   if (el.scrollIntoView) el.scrollIntoView({block: "nearest", inline: "nearest"});
-  if (el.classList && el.classList.contains("cell")) {
-    const i = +el.dataset.i; if (i > S.rendered - 40) renderMore();
+  if (el.classList && el.classList.contains("tile")) {
+    const k = S.items.findIndex(it => it.p && "p:" + (it.p.p || it.p.id) === el.dataset.k);
+    if (k > S.rendered - 80) renderMore();
   }
 }
 function moveFocus(dir) {
   const root = layer();
-  const cands = [...root.querySelectorAll("button,input")].filter(e => !e.disabled && e.getClientRects().length);
+  const cands = [...root.querySelectorAll("button,input")].filter(e => !e.disabled && e.tabIndex !== -1 && e.getClientRects().length);
   const cur = document.activeElement;
   if (!root.contains(cur) || cur === root) { focusEl(cands.find(c => c.classList.contains("on")) || cands[0]); return; }
   const r = cur.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
@@ -520,20 +860,24 @@ function moveFocus(dir) {
     const s = main + ortho * 2.5;
     if (s < bs) { bs = s; best = c; }
   }
-  if (best && dir === "left" && !$("#side").contains(cur) && $("#side").contains(best)) best = document.querySelector("#side .nav.on") || best;
+  const rail = $("#rail");
+  if (best && dir === "left" && !rail.contains(cur) && rail.contains(best)) best = $("#rail .nav.on") || best;
   if (best) focusEl(best);
 }
-// Android geri tuşu ve PC'de Esc. true dönerse uygulama kapanmaz.
+// Android geri tuşu ve Esc. true dönerse uygulama kapanmaz.
 window.fotoBack = function () {
   if ($("#modalbg").classList.contains("show")) { closeModal(null); return true; }
   if (V.classList.contains("show")) {
     if (stopSlide()) return true;
+    if (V.classList.contains("info")) { V.classList.remove("info"); return true; }
     if (!V.classList.contains("hidebar")) { showBar(false); return true; }
     closeViewer(); return true;
   }
+  if (S.selMode) { exitSel(); return true; }
   const a = document.activeElement;
-  if (a && a.classList.contains("cell")) { const on = document.querySelector("#side .nav.on") || document.querySelector("#side .nav"); focusEl(on); return true; }
-  if (S.view.type !== "all") { openView({type: "all"}).then(() => focusEl(document.querySelector("#side .nav"))); return true; }
+  if (S.view.type === "album") { openView({type: "albums"}).then(() => focusEl(findKey("a:" + S.lastAlbum) || findKey("v:albums"))); return true; }
+  if (a && !$("#rail").contains(a)) { focusEl($("#rail .nav.on")); return true; }
+  if (S.view.type !== "photos") { openView({type: "photos"}); return true; }
   return false;
 };
 const DIRS = {ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down"};
@@ -543,27 +887,36 @@ document.addEventListener("keydown", e => {
   const inInput = document.activeElement && document.activeElement.tagName === "INPUT";
   if (V.classList.contains("show") && !$("#modalbg").classList.contains("show")) {
     if (S.slideTimer) { e.preventDefault(); stopSlide(); return; }
-    const barOpen = !V.classList.contains("hidebar") && $("#vbar").contains(document.activeElement);
+    const barOpen = !V.classList.contains("hidebar") && $("#vtop").contains(document.activeElement);
     if (!barOpen) {
       if (k === "ArrowLeft") { e.preventDefault(); step(-1); return; }
       if (k === "ArrowRight" || k === " ") { e.preventDefault(); step(1); return; }
       if (k === "Enter" || k === "ArrowUp" || k === "ArrowDown") { e.preventDefault(); showBar(true); return; }
       if (k === "Delete") { e.preventDefault(); viewerAction("del"); return; }
       if (k === "r" || k === "R") { e.preventDefault(); viewerAction(e.shiftKey ? "rotl" : "rotr"); return; }
+      if (k === "i") { e.preventDefault(); viewerAction("info"); return; }
       return;
     }
-    if (k === "ArrowUp" || k === "ArrowDown") { e.preventDefault(); showBar(false); return; }
+    if (k === "ArrowDown") { e.preventDefault(); showBar(false); return; }
   }
   if (DIRS[k]) {
     if (inInput && (k === "ArrowLeft" || k === "ArrowRight")) return;
     e.preventDefault(); moveFocus(DIRS[k]);
   }
 });
+$("#modalbg").addEventListener("click", e => { if (e.target.id === "modalbg") closeModal(null); });
+document.addEventListener("click", e => { const c = e.target.closest(".card"); if (c && c.dataset.k && c.dataset.k.startsWith("a:")) S.lastAlbum = c.dataset.k.slice(2); }, true);
 
 // ---------- başlat ----------
 (async () => {
+  renderRail();
+  try { S.info = await api("/api/info"); } catch (e) {}
+  if (!IS_TV && S.info && S.info.root === null) {
+    $("#welcome").classList.add("show"); focusEl($("#btnPick")); poll(); return;
+  }
   await refresh(false);
-  focusEl(document.querySelector("#side .nav"));
+  poll();
+  focusEl(findKey("v:photos"));
 })();
 </script>
 </body>
